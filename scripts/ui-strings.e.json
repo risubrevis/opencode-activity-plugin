@@ -1,0 +1,54 @@
+{
+  "pa": {
+    "title": "سرگرمی",
+    "less": "کم",
+    "more": "ودھ",
+    "sessions": "سیشن",
+    "activeDays": "سرگرم دن",
+    "streak": "سبھ توں لمبا سلسلہ",
+    "daysAbbr": "دن",
+    "noSessions": "ہنے تائیں کوئی سیشن نہیں",
+    "untitled": "بے نام",
+    "sessionsOnDate": "{{date}} دے سیشن",
+    "moreCount": "+{{count}} ہور…"
+  },
+  "dv": {
+    "title": "ހަރަކާތް",
+    "less": "ކުޑަ",
+    "more": "ގިނަ",
+    "sessions": "ސެޝަން",
+    "activeDays": "ހަރަކާތް ކުރާ ދުވަސް",
+    "streak": "އެންމެ ދިގު ރޮނގު",
+    "daysAbbr": "ދުވަސް",
+    "noSessions": "ސެޝަން ނެތް",
+    "untitled": "ނަން ނެތް",
+    "sessionsOnDate": "{{date}} ގެ ސެޝަން",
+    "moreCount": "+{{count}} އިތުރު…"
+  },
+  "tg": {
+    "title": "Фаъолият",
+    "less": "кам",
+    "more": "бештар",
+    "sessions": "Сессияҳо",
+    "activeDays": "Рӯзҳои фаъол",
+    "streak": "Давомнокии дарозтарин",
+    "daysAbbr": "рӯз",
+    "noSessions": "Ҳанӯз сессия нест",
+    "untitled": "Беном",
+    "sessionsOnDate": "Сессияҳо дар {{date}}",
+    "moreCount": "+{{count}} бештар…"
+  },
+  "kab": {
+    "title": "Armud",
+    "less": "Drus",
+    "more": "Ugar",
+    "sessions": "Tiqeffusin",
+    "activeDays": "Ussan urmidan",
+    "streak": "Izirig ɣezzifen",
+    "daysAbbr": "ass",
+    "noSessions": "Ulac tiqeffusin",
+    "untitled": "War isem",
+    "sessionsOnDate": "Tiqeffusin n {{date}}",
+    "moreCount": "+{{count}} ugar…"
+  }
+}

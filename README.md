@@ -1,0 +1,85 @@
+# Activity
+
+GitHub-style activity heatmap of your OpenCode sessions, rendered on the OpenCode Desktop Home screen (`home.main` slot, above the session list). Targets the OpenCode Desktop plugin contract `1.22` (experimental API).
+
+![Activity heatmap on the OpenCode Desktop Home screen](assets/screenshot_0.png)
+
+## Features
+
+- Activity heatmap of your sessions on the Home screen.
+- Hover a day to see its session count; click it to list that day's sessions.
+- Light and dark palettes (hue-140 green scale).
+- Adaptive width: the grid always ends at the current week against the card's right edge — the number of visible weeks adapts between 8 and 52 to the available width.
+- Localized (falls back to English).
+
+## How activity is counted
+
+- Sessions are taken from **all connected servers**.
+- Subagent sessions (with a `parentId`) are excluded.
+- Each session adds **+1** to its creation day and **+1** to its last-updated day (when that is a different day). Sessions without `created` only count on their `updated` day.
+- Intensity levels: `0` none, `1` single event, `2` for 2–3, `3` for 4–5, `4` for 6 or more.
+
+## Install
+
+### From the release archive
+
+OpenCode Desktop auto-discovers plugins in `~/.config/opencode/plugins/`. Download the latest archive and unpack it so the files sit directly in `~/.config/opencode/plugins/opencode-activity-plugin/` — `plugin.toml` must be at the root of that folder:
+
+```sh
+mkdir -p ~/.config/opencode/plugins/opencode-activity-plugin
+curl -L https://github.com/risubrevis/opencode-activity-plugin/releases/latest/download/opencode-activity-plugin.zip -o /tmp/opencode-activity-plugin.zip
+unzip -o /tmp/opencode-activity-plugin.zip -d ~/.config/opencode/plugins/opencode-activity-plugin
+```
+
+On first run the app shows an approval dialog ("Enable plugin?"); the approval is tied to the SHA-256 of the plugin files, so a plugin update asks again. Installed plugins can be toggled or reloaded under Settings → Extensions → Plugins.
+
+### Via your AI agent
+
+The lazy way — paste this into your OpenCode session:
+
+> Install the opencode-activity-plugin for OpenCode Desktop. Fetch and follow https://github.com/risubrevis/opencode-activity-plugin/blob/main/SKILL.md
+
+`SKILL.md` is a self-contained instruction file that any OpenCode agent can fetch and follow.
+
+### From source (development)
+
+Clone the repository, then either run it for a one-off session:
+
+```sh
+opencode-desktop --plugin-dir /path/to/opencode-activity-plugin
+```
+
+or register it globally by adding the path to the `plugins` array in `~/.config/opencode/opencode.json(c)`:
+
+```jsonc
+{ "plugins": ["/abs/path/to/opencode-activity-plugin"] }
+```
+
+There is no build step: the app strips TypeScript types from `init.ts` itself. Useful commands:
+
+- hot reload during development: `opencode-desktop --plugin-dir /path/to/opencode-activity-plugin --plugin-hot`
+- inspect loaded plugins: `opencode-desktop --plugin-index`
+
+## Options
+
+`weeks` — fixed grid length, an integer between 8 and 52. When the option is not set, the plugin adapts the number of weeks (8–52, defaulting to 52) to the measured available width of the card. The `home.main` slot does not report its width, so the plugin measures it from canvas pointer events; until the first measurement the grid is drawn at 52 weeks.
+
+```jsonc
+{
+  "plugins": [
+    { "package": "/abs/path/to/opencode-activity-plugin", "options": { "weeks": 26 } }
+  ]
+}
+```
+
+## Uninstall
+
+Delete `~/.config/opencode/plugins/opencode-activity-plugin/` (or, for a source install, remove the entry from the `plugins` array in `~/.config/opencode/opencode.json(c)`), and disable the plugin under Settings → Extensions → Plugins.
+
+## Localization
+
+Locale catalogs live in `locales/*.json` — one for every UI language OpenCode Desktop ships (64 locales, including RTL languages such as Arabic, Hebrew, Persian and Urdu). The language is selected automatically from the app language via I18n, falling back to English. Month and weekday abbreviations come from CLDR; to regenerate the catalogs after editing the UI strings run `node scripts/gen-locales.mjs`.
+
+## Origin
+
+Adapted from the author's earlier AIAssistant web-ui activity widget (SvelteKit + Tauri): same hue-140 palette, 13px cells with a 3px gap, and the same level thresholds.

@@ -1,0 +1,54 @@
+{
+  "ar": {
+    "title": "النشاط",
+    "less": "أقل",
+    "more": "أكثر",
+    "sessions": "الجلسات",
+    "activeDays": "الأيام النشطة",
+    "streak": "أطول سلسلة",
+    "daysAbbr": "ي",
+    "noSessions": "لا توجد جلسات بعد",
+    "untitled": "بدون عنوان",
+    "sessionsOnDate": "الجلسات في {{date}}",
+    "moreCount": "+{{count}} المزيد…"
+  },
+  "he": {
+    "title": "פעילות",
+    "less": "פחות",
+    "more": "יותר",
+    "sessions": "מפגשים",
+    "activeDays": "ימים פעילים",
+    "streak": "הרצף הארוך ביותר",
+    "daysAbbr": "י",
+    "noSessions": "עדיין אין מפגשים",
+    "untitled": "ללא כותרת",
+    "sessionsOnDate": "מפגשים בתאריך {{date}}",
+    "moreCount": "+{{count}} נוספים…"
+  },
+  "fa": {
+    "title": "فعالیت",
+    "less": "کمتر",
+    "more": "بیشتر",
+    "sessions": "جلسه‌ها",
+    "activeDays": "روزهای فعال",
+    "streak": "طولانی‌ترین زنجیره",
+    "daysAbbr": "ر",
+    "noSessions": "هنوز جلسه‌ای نیست",
+    "untitled": "بدون عنوان",
+    "sessionsOnDate": "جلسه‌ها در {{date}}",
+    "moreCount": "+{{count}} مورد دیگر…"
+  },
+  "ur": {
+    "title": "فعالیت",
+    "less": "کم",
+    "more": "زیادہ",
+    "sessions": "نشستیں",
+    "activeDays": "فعال دن",
+    "streak": "سب سے لمبا سلسلہ",
+    "daysAbbr": "د",
+    "noSessions": "ابھی کوئی نشست نہیں",
+    "untitled": "بلا عنوان",
+    "sessionsOnDate": "{{date}} کی نشستیں",
+    "moreCount": "+{{count}} مزید…"
+  }
+}

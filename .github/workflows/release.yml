@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read plugin version
+        id: ver
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml | head -n 1)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Pack plugin
+        run: |
+          mkdir -p dist
+          zip -r dist/opencode-activity-plugin.zip . \
+            -x '.git/*' '.github/*' 'dist/*' 'scripts/*' 'assets/*' 'README.md' 'SKILL.md' '.gitignore'
+
+      - name: Publish rolling release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          # A tag can survive without a release (e.g. a failed past run
+          # between delete and create) and would brick `release create`.
+          git push --delete origin latest || true
+          gh release create latest dist/opencode-activity-plugin.zip \
+            --title "opencode-activity-plugin v$VERSION" \
+            --notes "Automated rolling build from main (commit $SHA). Plugin version: v$VERSION. The zip unpacks with plugin.toml at the folder root - unpack its contents directly into ~/.config/opencode/plugins/opencode-activity-plugin/."
