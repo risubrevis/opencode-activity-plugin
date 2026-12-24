@@ -21,6 +21,14 @@ GitHub-style activity heatmap of your OpenCode sessions, rendered on the OpenCod
 
 ## Install
 
+### Via the OpenCode CLI (recommended)
+
+```sh
+opencode plugin add github:risubrevis/opencode-activity-plugin#main
+```
+
+Installs the plugin as a Git package with **automatic updates**: OpenCode re-checks on startup and every 24 hours, installs newer versions and reloads them; if a new version fails to load, the previous one keeps running. Manage manually with `opencode plugin check` and `opencode plugin update`.
+
 ### From the release archive
 
 OpenCode Desktop auto-discovers plugins in `~/.config/opencode/plugins/`. Download the latest archive and unpack it so the files sit directly in `~/.config/opencode/plugins/opencode-activity-plugin/` — `plugin.toml` must be at the root of that folder:
@@ -60,6 +68,15 @@ There is no build step: the app strips TypeScript types from `init.ts` itself. U
 - hot reload during development: `opencode-desktop --plugin-dir /path/to/opencode-activity-plugin --plugin-hot`
 - inspect loaded plugins: `opencode-desktop --plugin-index`
 
+## Updating
+
+- **CLI installs** update automatically: checked on startup and every 24 hours, then installed and reloaded. A new version that fails to load never breaks the plugin — the previous one keeps running. `opencode plugin check` and `opencode plugin update` control it manually.
+- **Archive installs**: re-run the unpack commands from the section above — `unzip -o` overwrites the files in place — then reload (Settings → Extensions → Plugins → Reload or an app restart).
+- After any update the app asks to enable the plugin once more — the approval is tied to the SHA-256 of the plugin files, so a changed plugin re-confirms. One click per update.
+- Or just ask your agent — the same instructions cover updates:
+
+> Update the opencode-activity-plugin for OpenCode Desktop. Fetch and follow https://github.com/risubrevis/opencode-activity-plugin/blob/main/SKILL.md
+
 ## Options
 
 `weeks` — fixed grid length, an integer between 8 and 52. When the option is not set, the plugin adapts the number of weeks (8–52, defaulting to 52) to the measured available width of the card. The `home.main` slot does not report its width, so the plugin measures it from canvas pointer events; until the first measurement the grid is drawn at 52 weeks.
@@ -74,7 +91,7 @@ There is no build step: the app strips TypeScript types from `init.ts` itself. U
 
 ## Uninstall
 
-Delete `~/.config/opencode/plugins/opencode-activity-plugin/` (or, for a source install, remove the entry from the `plugins` array in `~/.config/opencode/opencode.json(c)`), and disable the plugin under Settings → Extensions → Plugins.
+CLI install: `opencode plugin remove github:risubrevis/opencode-activity-plugin#main`. Archive install: delete `~/.config/opencode/plugins/opencode-activity-plugin/` (or, for a source install, remove the entry from the `plugins` array in `~/.config/opencode/opencode.json(c)`), and disable the plugin under Settings → Extensions → Plugins.
 
 ## Localization
 
@@ -83,3 +100,7 @@ Locale catalogs live in `locales/*.json` — one for every UI language OpenCode 
 ## Origin
 
 Adapted from the author's earlier AIAssistant web-ui activity widget (SvelteKit + Tauri): same hue-140 palette, 13px cells with a 3px gap, and the same level thresholds.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,19 @@
+{
+  "name": "opencode-activity-plugin",
+  "version": "0.3.2",
+  "type": "module",
+  "description": "GitHub-style activity heatmap for the OpenCode Desktop Home screen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/risubrevis/opencode-activity-plugin.git"
+  },
+  "exports": {
+    "./gui-experimental": "./plugin.toml"
+  },
+  "files": [
+    "init.ts",
+    "plugin.toml",
+    "locales"
+  ]
+}
