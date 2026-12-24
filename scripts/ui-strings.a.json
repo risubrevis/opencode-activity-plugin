@@ -10,7 +10,10 @@
     "noSessions": "Noch keine Sitzungen",
     "untitled": "Ohne Titel",
     "sessionsOnDate": "Sitzungen am {{date}}",
-    "moreCount": "+{{count}} weitere…"
+    "moreCount": "+{{count}} weitere…",
+    "loading": "Wird geladen…",
+    "total": "Gesamt",
+    "hint": "Mit der Maus über einen Tag fahren, um dessen Aktivität zu sehen; per Klick die Aufschlüsselung des Tages nach Projekten mit Tokens und Ausgaben"
   },
   "nl": {
     "title": "Activiteit",
@@ -23,7 +26,10 @@
     "noSessions": "Nog geen sessies",
     "untitled": "Naamloos",
     "sessionsOnDate": "Sessies op {{date}}",
-    "moreCount": "+{{count}} meer…"
+    "moreCount": "+{{count}} meer…",
+    "loading": "Laden…",
+    "total": "Totaal",
+    "hint": "Beweeg de muis over een dag om de activiteit te zien; klik voor een uitsplitsing van de dag per project, met tokens en uitgaven"
   },
   "sv": {
     "title": "Aktivitet",
@@ -36,7 +42,10 @@
     "noSessions": "Inga sessioner än",
     "untitled": "Namnlös",
     "sessionsOnDate": "Sessioner den {{date}}",
-    "moreCount": "+{{count}} till…"
+    "moreCount": "+{{count}} till…",
+    "loading": "Läser in…",
+    "total": "Totalt",
+    "hint": "Hovra över en dag för att se dess aktivitet; klicka för en uppdelning av dagen per projekt, med tokens och kostnader"
   },
   "da": {
     "title": "Aktivitet",
@@ -49,7 +58,10 @@
     "noSessions": "Ingen sessioner endnu",
     "untitled": "Uden navn",
     "sessionsOnDate": "Sessioner den {{date}}",
-    "moreCount": "+{{count}} flere…"
+    "moreCount": "+{{count}} flere…",
+    "loading": "Indlæser…",
+    "total": "I alt",
+    "hint": "Hold markøren over en dag for at se dens aktivitet; klik for at se dagens fordeling pr. projekt med tokens og forbrug"
   },
   "no": {
     "title": "Aktivitet",
@@ -62,7 +74,10 @@
     "noSessions": "Ingen økter ennå",
     "untitled": "Uten tittel",
     "sessionsOnDate": "Økter den {{date}}",
-    "moreCount": "+{{count}} flere…"
+    "moreCount": "+{{count}} flere…",
+    "loading": "Laster…",
+    "total": "Totalt",
+    "hint": "Hold pekeren over en dag for å se aktiviteten; klikk for å se dagen fordelt per prosjekt, med tokens og utgifter"
   },
   "is": {
     "title": "Virkni",
@@ -75,7 +90,10 @@
     "noSessions": "Engar lotur ennþá",
     "untitled": "Án heitis",
     "sessionsOnDate": "Lotur þann {{date}}",
-    "moreCount": "+{{count}} fleiri…"
+    "moreCount": "+{{count}} fleiri…",
+    "loading": "Hleður…",
+    "total": "Samtals",
+    "hint": "Færðu bendinn yfir dag til að sjá virkni hans; smelltu til að sjá uppskiptingu dagsins eftir verkefnum með táknum og útgjöldum"
   },
   "fo": {
     "title": "Virksemi",
@@ -88,7 +106,10 @@
     "noSessions": "Ongar sesjónir enn",
     "untitled": "Án heitis",
     "sessionsOnDate": "Sesjónir hin {{date}}",
-    "moreCount": "+{{count}} fleiri…"
+    "moreCount": "+{{count}} fleiri…",
+    "loading": "Innlesur…",
+    "total": "Samtals",
+    "hint": "Før músina yvir ein dag fyri at síggja virksemið; klikka fyri eina sundurbroyting av deginum, við tokens og útgjøldum"
   },
   "fi": {
     "title": "Aktiivisuus",
@@ -101,7 +122,10 @@
     "noSessions": "Ei vielä istuntoja",
     "untitled": "Nimetön",
     "sessionsOnDate": "Istunnot {{date}}",
-    "moreCount": "+{{count}} lisää…"
+    "moreCount": "+{{count}} lisää…",
+    "loading": "Ladataan…",
+    "total": "Yhteensä",
+    "hint": "Siirrä osoitin päivän päälle nähdäksesi sen aktiivisuuden; napsauta nähdäksesi päivän erittely projekteittain tokeneilla ja kuluilla"
   },
   "et": {
     "title": "Aktiivsus",
@@ -114,7 +138,10 @@
     "noSessions": "Sessioone veel pole",
     "untitled": "Pealkirjata",
     "sessionsOnDate": "Sessioonid {{date}}",
-    "moreCount": "+{{count}} veel…"
+    "moreCount": "+{{count}} veel…",
+    "loading": "Laadimine…",
+    "total": "Kokku",
+    "hint": "Tõsta kursor päevale, et näha selle aktiivsust; klõpsa, et näha päeva jaotust projektide kaupa koos tokenite ja kuludega"
   },
   "fr": {
     "title": "Activité",
@@ -127,7 +154,10 @@
     "noSessions": "Aucune session pour l'instant",
     "untitled": "Sans titre",
     "sessionsOnDate": "Sessions du {{date}}",
-    "moreCount": "+{{count}} de plus…"
+    "moreCount": "+{{count}} de plus…",
+    "loading": "Chargement…",
+    "total": "Total",
+    "hint": "Survolez un jour pour voir son activité ; cliquez pour le détail du jour par projet, avec jetons et dépenses"
   },
   "es": {
     "title": "Actividad",
@@ -140,7 +170,10 @@
     "noSessions": "Aún no hay sesiones",
     "untitled": "Sin título",
     "sessionsOnDate": "Sesiones del {{date}}",
-    "moreCount": "+{{count}} más…"
+    "moreCount": "+{{count}} más…",
+    "loading": "Cargando…",
+    "total": "Total",
+    "hint": "Pasa el cursor por un día para ver su actividad; haz clic para ver el desglose del día por proyecto, con tokens y gasto"
   },
   "br": {
     "title": "Atividade",
@@ -153,7 +186,10 @@
     "noSessions": "Ainda não há sessões",
     "untitled": "Sem título",
     "sessionsOnDate": "Sessões em {{date}}",
-    "moreCount": "+{{count}} mais…"
+    "moreCount": "+{{count}} mais…",
+    "loading": "Carregando…",
+    "total": "Total",
+    "hint": "Passe o cursor sobre um dia para ver a atividade dele; clique para ver o detalhamento do dia por projeto, com tokens e gastos"
   },
   "ca": {
     "title": "Activitat",
@@ -166,7 +202,10 @@
     "noSessions": "Encara no hi ha sessions",
     "untitled": "Sense títol",
     "sessionsOnDate": "Sessions del {{date}}",
-    "moreCount": "+{{count}} més…"
+    "moreCount": "+{{count}} més…",
+    "loading": "Carregant…",
+    "total": "Total",
+    "hint": "Passeu el cursor per un dia per veure'n l'activitat; feu clic per veure el desglossament del dia per projecte, amb tokens i despeses"
   },
   "it": {
     "title": "Attività",
@@ -179,7 +218,10 @@
     "noSessions": "Ancora nessuna sessione",
     "untitled": "Senza titolo",
     "sessionsOnDate": "Sessioni del {{date}}",
-    "moreCount": "+{{count}} in più…"
+    "moreCount": "+{{count}} in più…",
+    "loading": "Caricamento…",
+    "total": "Totale",
+    "hint": "Passa il puntatore su un giorno per vederne l'attività; clicca per il dettaglio del giorno per progetto, con token e spese"
   },
   "sq": {
     "title": "Aktiviteti",
@@ -192,7 +234,10 @@
     "noSessions": "Ende asnjë seancë",
     "untitled": "Pa titull",
     "sessionsOnDate": "Seancat më {{date}}",
-    "moreCount": "+{{count}} më shumë…"
+    "moreCount": "+{{count}} më shumë…",
+    "loading": "Po ngarkohet…",
+    "total": "Gjithsej",
+    "hint": "Vendosni kursorin mbi një ditë për të parë aktivitetin e saj; klikoni për ndarjen e ditës sipas projekteve, me tokena dhe shpenzime"
   },
   "ro": {
     "title": "Activitate",
@@ -205,6 +250,9 @@
     "noSessions": "Încă nicio sesiune",
     "untitled": "Fără titlu",
     "sessionsOnDate": "Sesiuni din {{date}}",
-    "moreCount": "+{{count}} în plus…"
+    "moreCount": "+{{count}} în plus…",
+    "loading": "Se încarcă…",
+    "total": "Total",
+    "hint": "Treceți cursorul peste o zi pentru a vedea activitatea ei; dați clic pentru defalcare zilei pe proiecte, cu tokenuri și cheltuieli"
   }
 }

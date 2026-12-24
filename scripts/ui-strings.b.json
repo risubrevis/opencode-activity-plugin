@@ -10,7 +10,10 @@
     "noSessions": "Na razie brak sesji",
     "untitled": "Bez tytułu",
     "sessionsOnDate": "Sesje w dniu {{date}}",
-    "moreCount": "+{{count}} więcej…"
+    "moreCount": "+{{count}} więcej…",
+    "loading": "Wczytywanie…",
+    "total": "Razem",
+    "hint": "Najedź na dzień, aby zobaczyć jego aktywność; kliknij, aby zobaczyć podział dnia według projektów, z tokenami i wydatkami"
   },
   "uk": {
     "title": "Активність",
@@ -23,7 +26,10 @@
     "noSessions": "Сесій ще немає",
     "untitled": "Без назви",
     "sessionsOnDate": "Сесії за {{date}}",
-    "moreCount": "+{{count}} більше…"
+    "moreCount": "+{{count}} більше…",
+    "loading": "Завантаження…",
+    "total": "Всього",
+    "hint": "Наведіть на день, щоб побачити його активність; клік — розбір дня за проєктами з токенами та витратами"
   },
   "bs": {
     "title": "Aktivnost",
@@ -36,7 +42,10 @@
     "noSessions": "Još nema sesija",
     "untitled": "Bez naslova",
     "sessionsOnDate": "Sesije na dan {{date}}",
-    "moreCount": "+{{count}} više…"
+    "moreCount": "+{{count}} više…",
+    "loading": "Učitavanje…",
+    "total": "Ukupno",
+    "hint": "Pređite mišem preko dana da vidite njegovu aktivnost; kliknite za podjelu dana po projektima, s tokenima i potrošnjom"
   },
   "bg": {
     "title": "Активност",
@@ -49,7 +58,10 @@
     "noSessions": "Още няма сесии",
     "untitled": "Без заглавие",
     "sessionsOnDate": "Сесии на {{date}}",
-    "moreCount": "+още {{count}}…"
+    "moreCount": "+още {{count}}…",
+    "loading": "Зареждане…",
+    "total": "Общо",
+    "hint": "Насочете курсора към ден, за да видите активността му; щракнете за разпределение на деня по проекти, с токени и разходи"
   },
   "cs": {
     "title": "Aktivita",
@@ -62,7 +74,10 @@
     "noSessions": "Zatím žádné relace",
     "untitled": "Bez názvu",
     "sessionsOnDate": "Relace dne {{date}}",
-    "moreCount": "+{{count}} dalších…"
+    "moreCount": "+{{count}} dalších…",
+    "loading": "Načítání…",
+    "total": "Celkem",
+    "hint": "Najeďte myší na den a zobrazte jeho aktivitu; kliknutím zobrazíte rozpad dne podle projektů s tokeny a výdaji"
   },
   "hr": {
     "title": "Aktivnost",
@@ -75,7 +90,10 @@
     "noSessions": "Još nema sesija",
     "untitled": "Bez naslova",
     "sessionsOnDate": "Sesije na dan {{date}}",
-    "moreCount": "+{{count}} više…"
+    "moreCount": "+{{count}} više…",
+    "loading": "Učitavanje…",
+    "total": "Ukupno",
+    "hint": "Pređite mišem preko dana da vidite njegovu aktivnost; kliknite za podjelu dana po projektima, s tokenima i potrošnjom"
   },
   "sk": {
     "title": "Aktivita",
@@ -88,7 +106,10 @@
     "noSessions": "Zatiaľ žiadne relácie",
     "untitled": "Bez názvu",
     "sessionsOnDate": "Relácie dňa {{date}}",
-    "moreCount": "+{{count}} viac…"
+    "moreCount": "+{{count}} viac…",
+    "loading": "Načítava sa…",
+    "total": "Spolu",
+    "hint": "Najazdením myšou na deň zobrazíte jeho aktivitu; kliknutím zobrazíte rozpad dňa podľa projektov, vrátane tokenov a výdavkov"
   },
   "sl": {
     "title": "Dejavnost",
@@ -101,7 +122,10 @@
     "noSessions": "Zaenkrat ni sej",
     "untitled": "Brez naslova",
     "sessionsOnDate": "Seje na dan {{date}}",
-    "moreCount": "+{{count}} več…"
+    "moreCount": "+{{count}} več…",
+    "loading": "Nalaganje…",
+    "total": "Skupaj",
+    "hint": "Z miško se ustavite na dnevu in si oglejte njegovo dejavnost; s klikom si oglejte razčlenitev dneva po projektih, z žetoni in stroški"
   },
   "sr": {
     "title": "Активност",
@@ -114,7 +138,10 @@
     "noSessions": "Још нема сесија",
     "untitled": "Без наслова",
     "sessionsOnDate": "Сесије на дан {{date}}",
-    "moreCount": "+још {{count}}…"
+    "moreCount": "+још {{count}}…",
+    "loading": "Учитавање…",
+    "total": "Укупно",
+    "hint": "Пређите мишем преко дана да видите његову активност; кликните за поделу дана по пројектима, са токенима и потрошњом"
   },
   "mk": {
     "title": "Активност",
@@ -127,7 +154,10 @@
     "noSessions": "Сè уште нема сесии",
     "untitled": "Без наслов",
     "sessionsOnDate": "Сесии на {{date}}",
-    "moreCount": "+уште {{count}}…"
+    "moreCount": "+уште {{count}}…",
+    "loading": "Се вчитува…",
+    "total": "Вкупно",
+    "hint": "Однесете курсор врз ден за да ја видите активноста; кликнете за преглед на денот по проекти, со токени и трошење"
   },
   "lt": {
     "title": "Aktyvumas",
@@ -140,7 +170,10 @@
     "noSessions": "Sesijų dar nėra",
     "untitled": "Be pavadinimo",
     "sessionsOnDate": "Sesijos {{date}}",
-    "moreCount": "+dar {{count}}…"
+    "moreCount": "+dar {{count}}…",
+    "loading": "Įkeliama…",
+    "total": "Iš viso",
+    "hint": "Užveskite žymeklį ant dienos, kad pamatytumėte jos aktyvumą; spustelėkite, kad pamatytumėte dienos išskaidymą pagal projektus su žetonais ir išlaidomis"
   },
   "lv": {
     "title": "Aktivitāte",
@@ -153,7 +186,10 @@
     "noSessions": "Vēl nav sesiju",
     "untitled": "Bez nosaukuma",
     "sessionsOnDate": "Sesijas datumā {{date}}",
-    "moreCount": "+vēl {{count}}…"
+    "moreCount": "+vēl {{count}}…",
+    "loading": "Notiek ielāde…",
+    "total": "Kopā",
+    "hint": "Novietojiet kursoru virs dienas, lai redzētu tās aktivitāti; noklikšķiniet, lai skatītu dienas sadalījumu pa projektiem ar tokeniem un izdevumiem"
   },
   "el": {
     "title": "Δραστηριότητα",
@@ -166,7 +202,10 @@
     "noSessions": "Δεν υπάρχουν ακόμη συνεδρίες",
     "untitled": "Χωρίς τίτλο",
     "sessionsOnDate": "Συνεδρίες στις {{date}}",
-    "moreCount": "+{{count}} ακόμη…"
+    "moreCount": "+{{count}} ακόμη…",
+    "loading": "Φόρτωση…",
+    "total": "Σύνολο",
+    "hint": "Περάστε τον δείκτη πάνω σε μια ημέρα για να δείτε τη δραστηριότητά της· κάντε κλικ για ανάλυση της ημέρας ανά έργο, με tokens και δαπάνες"
   },
   "hu": {
     "title": "Aktivitás",
@@ -179,7 +218,10 @@
     "noSessions": "Még nincsenek munkamenetek",
     "untitled": "Névtelen",
     "sessionsOnDate": "Munkamenetek ekkor: {{date}}",
-    "moreCount": "+még {{count}}…"
+    "moreCount": "+még {{count}}…",
+    "loading": "Betöltés…",
+    "total": "Összesen",
+    "hint": "Vigye az egeret egy napra a tevékenység megtekintéséhez; kattintson a nap projektenkénti bontásáért, tokenekkel és költségekkel"
   },
   "az": {
     "title": "Fəaliyyət",
@@ -192,7 +234,10 @@
     "noSessions": "Hələ sessiya yoxdur",
     "untitled": "Başlıqsız",
     "sessionsOnDate": "{{date}} tarixindəki sessiyalar",
-    "moreCount": "+{{count}} dənə daha…"
+    "moreCount": "+{{count}} dənə daha…",
+    "loading": "Yüklənir…",
+    "total": "Cəmi",
+    "hint": "Günün fəaliyyətini görmək üçün kursoru günün üzərinə gətirin; günün layihələr üzrə bölgüsünü, tokenləri və xərcləri görmək üçün klikləyin"
   },
   "tr": {
     "title": "Etkinlik",
@@ -205,7 +250,10 @@
     "noSessions": "Henüz oturum yok",
     "untitled": "Adsız",
     "sessionsOnDate": "{{date}} tarihindeki oturumlar",
-    "moreCount": "+{{count}} tane daha…"
+    "moreCount": "+{{count}} tane daha…",
+    "loading": "Yükleniyor…",
+    "total": "Toplam",
+    "hint": "Bir günün etkinliğini görmek için üzerine gelin; günün projelere göre dökümünü, token ve harcama bilgileriyle görmek için tıklayın"
   },
   "tk": {
     "title": "Işjeňlik",
@@ -218,7 +266,10 @@
     "noSessions": "Sessiýalar entek ýok",
     "untitled": "Başlyksyz",
     "sessionsOnDate": "{{date}} senesindeki sessiýalar",
-    "moreCount": "+{{count}} ýene…"
+    "moreCount": "+{{count}} ýene…",
+    "loading": "Ýüklenýär…",
+    "total": "Jemi",
+    "hint": "Işjeňligini görmek üçin kursoru günüň üstüne getiriň; günüň taslamalar boýunça bölünmesini, tokenleri we harajatlary görmek üçin basyň"
   },
   "uz": {
     "title": "Faoliyat",
@@ -231,6 +282,9 @@
     "noSessions": "Hozircha sessiyalar yoʻq",
     "untitled": "Nomsiz",
     "sessionsOnDate": "{{date}} sanasidagi sessiyalar",
-    "moreCount": "+yana {{count}} ta…"
+    "moreCount": "+yana {{count}} ta…",
+    "loading": "Yuklanmoqda…",
+    "total": "Jami",
+    "hint": "Kuning faoliyatini koʻrish uchun kursorni kun ustiga olib keling; kunning loyihalar boʻyicha tahlilini, tokenlar va xarajatlarni koʻrish uchun bosing"
   }
 }

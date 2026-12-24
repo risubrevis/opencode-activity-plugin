@@ -7,7 +7,7 @@ GitHub-style activity heatmap of your OpenCode sessions, rendered on the OpenCod
 ## Features
 
 - Activity heatmap of your sessions on the Home screen.
-- Hover a day to see its session count; click it to list that day's sessions.
+- Hover a day to see its session count; click it for a per-day breakdown grouped by project, with token and spend totals per day, per project and per session (spend shows only when model pricing is configured).
 - Light and dark palettes (hue-140 green scale).
 - Adaptive width: the grid always ends at the current week against the card's right edge — the number of visible weeks adapts between 8 and 52 to the available width.
 - Localized (falls back to English).
@@ -16,8 +16,9 @@ GitHub-style activity heatmap of your OpenCode sessions, rendered on the OpenCod
 
 - Sessions are taken from **all connected servers**.
 - Subagent sessions (with a `parentId`) are excluded.
-- Each session adds **+1** to its creation day and **+1** to its last-updated day (when that is a different day). Sessions without `created` only count on their `updated` day.
-- Intensity levels: `0` none, `1` single event, `2` for 2–3, `3` for 4–5, `4` for 6 or more.
+- A day counts the sessions **started** (created) that day. A session begun on an earlier day never appears on the days it was merely continued or opened.
+- Sessions without a `created` timestamp never appear.
+- Intensity levels: `0` none, `1` single session, `2` for 2–3, `3` for 4–5, `4` for 6 or more.
 
 ## Install
 

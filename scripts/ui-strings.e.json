@@ -10,7 +10,10 @@
     "noSessions": "ہنے تائیں کوئی سیشن نہیں",
     "untitled": "بے نام",
     "sessionsOnDate": "{{date}} دے سیشن",
-    "moreCount": "+{{count}} ہور…"
+    "moreCount": "+{{count}} ہور…",
+    "loading": "لوڈ ہو رہیا اے…",
+    "total": "کل",
+    "hint": "کِسے دِن اتے ہوور کرو تاں اوہدی سرگرمی وکّھے گی؛ کلک کرن نال ہر پراجیکٹ مطابق اُس دِن دی وضاحت وکّھے گی، ٹوکن اتے خرچے نال"
   },
   "dv": {
     "title": "ހަރަކާތް",
@@ -23,7 +26,10 @@
     "noSessions": "ސެޝަން ނެތް",
     "untitled": "ނަން ނެތް",
     "sessionsOnDate": "{{date}} ގެ ސެޝަން",
-    "moreCount": "+{{count}} އިތުރު…"
+    "moreCount": "+{{count}} އިތުރު…",
+    "loading": "ލޯޑު ކުރަނީ…",
+    "total": "ޖަމްލަ",
+    "hint": "މައުސް ދުވަހުގެ މައްޗަށް ނައި ހުއްޓާ ހަރަކާތް ފެންނާނެ؛ ފިޔަލި ދިޔުމުން ދުވަހުގެ ޕްރޮޔެކްޓް ތަފްޞީލު ފެންނާނެ، ޓޮކަން އަދި ޚަރުޗު އެކު"
   },
   "tg": {
     "title": "Фаъолият",
@@ -36,7 +42,10 @@
     "noSessions": "Ҳанӯз сессия нест",
     "untitled": "Беном",
     "sessionsOnDate": "Сессияҳо дар {{date}}",
-    "moreCount": "+{{count}} бештар…"
+    "moreCount": "+{{count}} бештар…",
+    "loading": "Боркунӣ…",
+    "total": "Ҳамагӣ",
+    "hint": "Ҳангоми нишон додан ба рӯз фаъолияти он намоён мешавад; бо зер кардан тақсими рӯз барои ҳар лоиҳа, бо токенҳо ва хароҷот намоён мешавад"
   },
   "kab": {
     "title": "Armud",
@@ -49,6 +58,9 @@
     "noSessions": "Ulac tiqeffusin",
     "untitled": "War isem",
     "sessionsOnDate": "Tiqeffusin n {{date}}",
-    "moreCount": "+{{count}} ugar…"
+    "moreCount": "+{{count}} ugar…",
+    "loading": "Asali…",
+    "total": "Asemday",
+    "hint": "Sers ɣef w-ass ad twaliḍ armud-is; clic ɣef w-ass ad twaliḍ talqayt n wass s yal taṛujit, s yijiṭuten akked udubaṛ"
   }
 }

@@ -6,9 +6,9 @@ import ui from "@opencode/ui";
 interface Session {
   id: string;
   title: string;
+  serverId: string;
   directory: string;
   created?: number;
-  updated?: number;
   parentId?: string;
 }
 
@@ -16,7 +16,7 @@ interface DayEntry {
   key: string;
   date: Date;
   count: number;
-  sessions: { id: string; title: string }[];
+  sessions: { id: string; title: string; serverId: string; directory: string }[];
 }
 
 interface CanvasOp {
@@ -50,6 +50,15 @@ interface LocalSignal {
 interface SessionsService {
   List(options?: { server?: string; directory?: string }): Session[];
   Changed: HostSignal;
+}
+
+interface ServerService {
+  RequestAsync(
+    method: string,
+    path: string,
+    body?: unknown,
+    options?: { server?: string },
+  ): Promise<{ ok: boolean; status: number; json?: any }>;
 }
 
 interface ThemeService {
@@ -96,7 +105,16 @@ const CELL = 13;
 const GAP = 3;
 const STEP = CELL + GAP;
 const RADIUS = 2;
-const MAX_ROWS = 8;
+// Detail session rows per project group before a "+N" collapse.
+const MAX_GROUP_ROWS = 6;
+// Projects are capped like session rows; hidden ones collapse into "+N…".
+const MAX_GROUPS = 6;
+// Fixed width of the tokens and cost table columns, in points.
+const STAT_COL_W = 64;
+// Page-walk safety valve per session (200 assistant messages a page).
+const MAX_PAGES = 10;
+// Detail cache bound; stale-generation entries are swept past it.
+const DETAIL_CACHE_MAX = 128;
 const MIN_WEEKS = 8;
 const MAX_WEEKS = 52;
 // Weekday-label column width.
@@ -127,6 +145,12 @@ const INFO_STYLE = Object.freeze({ size: 10, color: "text-weak" });
 const EMPTY_STYLE = Object.freeze({ size: 11, color: "text-weak" });
 const SESSION_ROW_STYLE = Object.freeze({ size: 11, color: "text-weak", noWrap: true, truncate: true });
 const DETAIL_TITLE_STYLE = Object.freeze({ size: 11, weight: "semibold" });
+const TOTAL_STYLE = Object.freeze({ size: 11, weight: "semibold", color: "text-base" });
+const PROJECT_STYLE = Object.freeze({ size: 11, weight: "medium", truncate: true });
+// Stat cells of the per-project tables: fixed-width centered tabular
+// columns, so chat names and numbers line up across every row.
+const HEADER_STAT_STYLE = Object.freeze({ size: 10, weight: "medium", color: "text-base", textAlign: "center", tabular: true });
+const CELL_STAT_STYLE = Object.freeze({ size: 10, color: "text-weaker", textAlign: "center", tabular: true });
 const LEGEND_BOX_STYLE = Object.freeze({ w: 10, h: 10, radius: 2 });
 
 // ---- Small helpers ----
@@ -173,43 +197,79 @@ function formatDate(date: Date, T: I18nFn): string {
   return T("wd." + date.getDay()) + ", " + date.getDate() + " " + T("mo." + date.getMonth()) + " " + date.getFullYear();
 }
 
+// A JSON field that is not a finite number reads as 0.
+function numberOrZero(v: unknown): number {
+  return typeof v === "number" && Number.isFinite(v) ? v : 0;
+}
+
+// 1234567 → "1.2M", 12345 → "12.3K", else the plain integer. The M
+// branch starts just below 1M so a value like 999,970 renders "1.0M"
+// instead of "1000.0K".
+function formatTokens(n: number): string {
+  if (n >= 999_950) return (n / 1_000_000).toFixed(1) + "M";
+  if (n >= 1_000) return (n / 1_000).toFixed(1) + "K";
+  return String(n);
+}
+
+// Escalating precision: cents for typical amounts, then three, then
+// four decimals so a tiny-but-nonzero cost never rounds to "$0.000".
+function formatCost(c: number): string {
+  if (c >= 0.01) return c.toFixed(2);
+  if (c >= 0.001) return c.toFixed(3);
+  return c.toFixed(4);
+}
+
+// Money suffix of a stat; a zero cost (no pricing/free model) shows nothing.
+function moneyPart(c: number): string {
+  return c > 0 ? " · $" + formatCost(c) : "";
+}
+
+// Cost cell text: "$1.23", or "" when nothing was priced.
+function costText(c: number): string {
+  return c > 0 ? "$" + formatCost(c) : "";
+}
+
+function statText(tokens: number, cost: number): string {
+  return formatTokens(tokens) + moneyPart(cost);
+}
+
+// Last "/"-separated segment of a project directory ("?" when empty).
+function projectLabel(directory: string): string {
+  if (!directory) return "?";
+  const i = directory.lastIndexOf("/");
+  return i >= 0 ? directory.slice(i + 1) : directory;
+}
+
 // ---- Metric ----
 
-function addActivity(days: Map<string, DayEntry>, key: string, date: Date, id: string, title: string): void {
+function addActivity(days: Map<string, DayEntry>, key: string, date: Date, s: Session): void {
   let entry = days.get(key);
   if (!entry) {
     entry = { key, date, count: 0, sessions: [] };
     days.set(key, entry);
   }
   entry.count++;
-  entry.sessions.push({ id, title });
+  entry.sessions.push({ id: s.id, title: s.title, serverId: s.serverId, directory: s.directory });
 }
 
-// Builds one entry per active day. Trusts its input: only user sessions
-// arrive here (the parent-id filter runs once, where the cache is built).
-// Each timestamp is parsed once and the Date is reused for both the day
-// key and the day entry; the created-day keys are appended to
-// `createdKeys` for the per-render summary count.
-function collectDays(
-  userSessions: Session[],
-  createdKeys: string[],
-): { days: Map<string, DayEntry> } {
+// Builds one entry per day a session was STARTED on. Trusts its input:
+// only user sessions arrive here (the parent-id filter runs once, where
+// the cache is built). A session begun on an earlier day never appears on
+// the days it was merely continued or opened — that keeps a day's list and
+// its heatmap cell to "chats started that day" (and stops zero-activity
+// strays from cluttering the picture). Returns the created-day keys for
+// the per-render summary count.
+function collectDays(userSessions: Session[]): { days: Map<string, DayEntry>; createdKeys: string[] } {
   const days = new Map<string, DayEntry>();
+  const createdKeys: string[] = [];
   for (const s of userSessions) {
-    let ck: string | null = null;
-    if (typeof s.created === "number") {
-      const date = new Date(s.created);
-      ck = keyOf(date);
-      createdKeys.push(ck);
-      addActivity(days, ck, date, s.id, s.title);
-    }
-    if (typeof s.updated === "number") {
-      const date = new Date(s.updated);
-      const uk = keyOf(date);
-      if (uk !== ck) addActivity(days, uk, date, s.id, s.title);
-    }
+    if (typeof s.created !== "number") continue;
+    const date = new Date(s.created);
+    const ck = keyOf(date);
+    createdKeys.push(ck);
+    addActivity(days, ck, date, s);
   }
-  return { days };
+  return { days, createdKeys };
 }
 
 function buildGrid(
@@ -320,27 +380,13 @@ function buildShapes(
   return shapes;
 }
 
-// ---- Detail block ----
-
-function detailBlock(entry: DayEntry, T: I18nFn) {
-  const rows = entry.sessions
-    .slice(0, MAX_ROWS)
-    .map((s) => ui.text("· " + (s.title ? s.title : T("untitled")), SESSION_ROW_STYLE));
-  if (entry.sessions.length > MAX_ROWS) {
-    rows.push(ui.text(T("moreCount", { count: entry.sessions.length - MAX_ROWS }), SESSION_ROW_STYLE));
-  }
-  return ui.col({ gap: 4, pt: 4 }, [
-    ui.text(T("sessionsOnDate", { date: formatDate(entry.date, T) }), DETAIL_TITLE_STYLE),
-    ...rows,
-  ]);
-}
-
 // ---- Window ----
 
 export default plugin.defineWindow((ctx: WindowCtx) => {
   const sessions = ctx.GetService("Sessions") as SessionsService;
   const theme = ctx.GetService("Theme") as ThemeService;
   const i18n = ctx.GetService("I18n") as I18nService;
+  const server = ctx.GetService("Server") as ServerService;
   const changed = ctx.CreateSignal();
   const options = ctx.options;
 
@@ -367,6 +413,253 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
     dataGeneration++;
     changed.Fire();
   });
+
+  // ---- Day detail (async aggregate; per window instance) ----
+
+  interface SessionStat {
+    id: string;
+    title: string;
+    tokens: number;
+    cost: number;
+    // The per-day fetch failed (offline server, non-2xx, bad body): the
+    // row renders an en dash instead of a confident zero, and the
+    // detail is never cached.
+    failed: boolean;
+  }
+  interface ProjectGroup {
+    directory: string;
+    rows: SessionStat[];
+    tokens: number;
+    cost: number;
+  }
+  interface DayDetail {
+    day: string;
+    attempt: number;
+    tag: "loading" | "ready";
+    groups: ProjectGroup[];
+    tokens: number;
+    cost: number;
+  }
+
+  // The detail currently shown; null when no day is selected. Cleared on
+  // deselect, never reset by data changes (the open detail stays visible
+  // until the user picks another day; its cache entry just goes stale).
+  let dayDetail: DayDetail | null = null;
+  // Monotonic counter for stale-response guards.
+  let detailAttempt = 0;
+  // Ready details, keyed by day; `gen` is checked against dataGeneration on
+  // lookup, stale entries are swept lazily on insert.
+  const detailCache = new Map<string, { gen: number; detail: DayDetail }>();
+
+  const startDayDetail = (dayKey: string, daySessions: DayEntry["sessions"]) => {
+    const cached = detailCache.get(dayKey);
+    const attempt = ++detailAttempt;
+    if (cached) {
+      // Stale-while-revalidate: show the cached detail at once — good
+      // enough for a click — and refresh it in the background. The stale
+      // detail is re-stamped with the new attempt so the guard accepts
+      // the refreshed result when it lands.
+      dayDetail = { ...cached.detail, attempt };
+      if (cached.gen === dataGeneration) return;
+      task.spawn(() => loadDayDetail(dayKey, daySessions, attempt));
+      return;
+    }
+    dayDetail = { day: dayKey, attempt, tag: "loading", groups: [], tokens: 0, cost: 0 };
+    task.spawn(() => loadDayDetail(dayKey, daySessions, attempt));
+  };
+
+  // One session's per-day usage. The message endpoint answers
+  // { data, cursor }, pages newest-first (200 per page max), and
+  // assistant messages carry time: { created, ... }, tokens and cost.
+  // Pages within a session are sequential (the cursor chains); the
+  // caller fetches sessions in parallel.
+  const sumSessionDayUsage = async (
+    s: DayEntry["sessions"][number],
+    dayStartMs: number,
+    dayEndMs: number,
+  ): Promise<{ tokens: number; cost: number; failed: boolean }> => {
+    let tokens = 0;
+    let cost = 0;
+    let cursor: string | undefined;
+    for (let page = 0; page < MAX_PAGES; page++) {
+      let path =
+        "/api/session/" + encodeURIComponent(s.id) +
+        "/message?type=assistant&limit=200";
+      if (cursor !== undefined) path += "&cursor=" + encodeURIComponent(cursor);
+      let res;
+      try {
+        res = await server.RequestAsync("GET", path, undefined, { server: s.serverId });
+      } catch {
+        return { tokens, cost, failed: true }; // offline server etc.
+      }
+      const body = res.ok ? res.json : null;
+      const msgs =
+        body && typeof body === "object" && Array.isArray(body.data) ? body.data : null;
+      if (!msgs) return { tokens, cost, failed: true };
+      let dayPassed = false;
+      for (const m of msgs) {
+        if (!m || m.type !== "assistant") continue;
+        const t = m.time && typeof m.time.created === "number" ? m.time.created : undefined;
+        if (t === undefined) continue;
+        if (t >= dayEndMs) continue; // newer than the day — keep paging
+        if (t < dayStartMs) {
+          dayPassed = true; // listing is desc: the day is behind us
+          continue;
+        }
+        const tk = m.tokens;
+        if (tk && typeof tk === "object") {
+          tokens += numberOrZero(tk.input) + numberOrZero(tk.output) + numberOrZero(tk.reasoning) +
+            numberOrZero(tk.cache?.read) + numberOrZero(tk.cache?.write);
+        }
+        if (typeof m.cost === "number") cost += numberOrZero(m.cost);
+      }
+      if (dayPassed) break;
+      const next =
+        body.cursor && typeof body.cursor.next === "string" ? body.cursor.next : null;
+      if (!next) break;
+      cursor = next;
+    }
+    return { tokens, cost, failed: false };
+  };
+
+  const loadDayDetail = async (dayKey: string, daySessions: DayEntry["sessions"], attempt: number) => {
+    // The data snapshot this detail is built from: a Sessions.Changed
+    // bump while the fetches run leaves the result stale on insert,
+    // instead of caching old data under the new generation.
+    const gen = dataGeneration;
+    // Local-day boundaries; Date normalizes the day-of-month overflow.
+    const year = Number(dayKey.slice(0, 4));
+    const month = Number(dayKey.slice(5, 7));
+    const day = Number(dayKey.slice(8, 10));
+    const dayStartMs = new Date(year, month - 1, day).getTime();
+    const dayEndMs = new Date(year, month - 1, day + 1).getTime();
+
+    // Sessions are independent — fetch them in parallel; each helper
+    // walks its own sequential page chain.
+    const results = await Promise.all(
+      daySessions.map((s) => sumSessionDayUsage(s, dayStartMs, dayEndMs)),
+    );
+    const hadError = results.some((r) => r.failed);
+
+    const byDir = new Map<string, ProjectGroup>();
+    let tokens = 0;
+    let cost = 0;
+    daySessions.forEach((s, i) => {
+      const r = results[i];
+      let group = byDir.get(s.directory);
+      if (!group) {
+        group = { directory: s.directory, rows: [], tokens: 0, cost: 0 };
+        byDir.set(s.directory, group);
+      }
+      group.rows.push({ id: s.id, title: s.title, tokens: r.tokens, cost: r.cost, failed: r.failed });
+      group.tokens += r.tokens;
+      group.cost += r.cost;
+      tokens += r.tokens;
+      cost += r.cost;
+    });
+
+    for (const g of byDir.values()) {
+      g.rows.sort((a, b) => b.tokens - a.tokens || a.title.localeCompare(b.title));
+    }
+    const groups = Array.from(byDir.values()).sort(
+      (a, b) => b.tokens - a.tokens || a.directory.localeCompare(b.directory),
+    );
+
+    const detail: DayDetail = { day: dayKey, attempt, tag: "ready", groups, tokens, cost };
+
+    // Cache the snapshot even when superseded — it is still valid for
+    // its day, and the next visit hits the cache. A load with failed
+    // requests is never cached: a transient outage must not become
+    // sticky zero statistics.
+    if (!hadError) {
+      if (detailCache.size > DETAIL_CACHE_MAX) {
+        // Lazy cleanup: sweep details from other data generations first.
+        for (const [k, v] of detailCache) {
+          if (v.gen !== dataGeneration) detailCache.delete(k);
+        }
+      }
+      detailCache.set(dayKey, { gen, detail });
+    }
+
+    // Stale-response guard: mutable state is read only here, after the
+    // awaits — selection and the displayed detail may all have moved
+    // while the requests were in flight. A failed revalidation never
+    // replaces a ready detail that is already on screen.
+    if (dayDetail === null || dayDetail.day !== dayKey || dayDetail.attempt !== attempt || selectedKey !== dayKey) {
+      return;
+    }
+    if (hadError && dayDetail.tag === "ready") return;
+    dayDetail = detail;
+    changed.Fire();
+  };
+
+  // Renders the detail block from the passed-in detail only — reads no
+  // mutable state, so it stays safe for a synchronous render pass.
+  // Every dynamic sibling carries an explicit `key` (identity across
+  // rebuilds — the host matches siblings by index otherwise) and every
+  // session row keeps the same two-child shape, so a rebuilt detail can
+  // never inherit a sibling's painted stat.
+  const buildDetail = (detail: DayDetail, dateText: string, T: I18nFn) => {
+    const children: any[] = [
+      ui.text(T("sessionsOnDate", { date: dateText }), DETAIL_TITLE_STYLE, { key: "detail-header" }),
+    ];
+    if (detail.tag === "loading") {
+      children.push(ui.text(T("loading"), SESSION_ROW_STYLE, { key: "detail-loading" }));
+      return ui.col({ gap: 4, pt: 4 }, children);
+    }
+    children.push(
+      ui.text(T("total") + ": " + statText(detail.tokens, detail.cost), TOTAL_STYLE, { key: "detail-total" }),
+    );
+    const shownGroups = detail.groups.slice(0, MAX_GROUPS);
+    for (const g of shownGroups) {
+      // One bordered table per project: a header row with the project's
+      // totals, then the chat rows. Every row shares the same column
+      // geometry — the title grows, tokens and cost are fixed centered
+      // columns — so names and numbers line up across the whole table.
+      const rows = g.rows.slice(0, MAX_GROUP_ROWS);
+      children.push(
+        ui.col({ gap: 0, key: "table:" + g.directory }, [
+          // Header row: a 1pt top rule and a 2pt rule under it.
+          ui.frame(
+            { direction: "row", align: "center", px: 8, py: 4, border: "border-weak", borderSides: [1, 0, 2, 0], key: "grouprow:" + g.directory },
+            [
+              ui.text(projectLabel(g.directory), PROJECT_STYLE, { grow: 1, help: g.directory || undefined, key: "grouplabel:" + g.directory }),
+              ui.text(formatTokens(g.tokens), HEADER_STAT_STYLE, { w: STAT_COL_W, key: "grouptok:" + g.directory }),
+              ui.text(costText(g.cost), HEADER_STAT_STYLE, { w: STAT_COL_W, key: "groupcost:" + g.directory }),
+            ],
+          ),
+          ...rows.map((s) =>
+            ui.frame(
+              // A 1pt hairline under every body row; the last one
+              // closes the table.
+              { direction: "row", align: "center", px: 8, py: 3, border: "border-weak", borderSides: [0, 0, 1, 0], key: "row:" + s.id },
+              [
+                ui.text(s.title || T("untitled"), SESSION_ROW_STYLE, { grow: 1, help: s.title || undefined, key: "rowtitle:" + s.id }),
+                // A day without assistant steps shows an honest "0", a
+                // failed fetch an en dash — never a confident zero.
+                ui.text(s.failed ? "–" : formatTokens(s.tokens), CELL_STAT_STYLE, { w: STAT_COL_W, key: "rowtok:" + s.id }),
+                ui.text(s.failed ? "" : costText(s.cost), CELL_STAT_STYLE, { w: STAT_COL_W, key: "rowcost:" + s.id }),
+              ],
+            ),
+          ),
+          ...(g.rows.length > rows.length
+            ? [
+                ui.frame(
+                  { direction: "row", px: 8, py: 3, border: "border-weak", borderSides: [0, 0, 1, 0], key: "more:" + g.directory },
+                  [ui.text(T("moreCount", { count: g.rows.length - rows.length }), SESSION_ROW_STYLE, { key: "moretext:" + g.directory })],
+                ),
+              ]
+            : []),
+        ]),
+      );
+    }
+    if (detail.groups.length > MAX_GROUPS) {
+      children.push(
+        ui.text(T("moreCount", { count: detail.groups.length - MAX_GROUPS }), SESSION_ROW_STYLE, { key: "detail-more-groups" }),
+      );
+    }
+    return ui.col({ gap: 4, pt: 4 }, children);
+  };
 
   // ---- Card builders (share the state above through this closure) ----
 
@@ -461,8 +754,7 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
     // once per data generation, not per render.
     if (dataCache === null || dataCache.generation !== dataGeneration) {
       const userSessions = sessions.List({ server: "*" }).filter((s) => !s.parentId);
-      const createdKeys: string[] = [];
-      const { days } = collectDays(userSessions, createdKeys);
+      const { days, createdKeys } = collectDays(userSessions);
       dataCache = { generation: dataGeneration, sessionCount: userSessions.length, days, createdKeys };
     }
     const cache = dataCache;
@@ -496,6 +788,17 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
       const next = clampWeeks(Math.floor((w + GAP) / STEP));
       if (next !== measuredWeeks) {
         measuredWeeks = next;
+        // A narrower grid drops its oldest weeks; a selected day that
+        // falls out of range must not linger as invisible state — its
+        // first click back would read as a toggle-off.
+        if (selectedKey !== null) {
+          const startNext = new Date(today);
+          startNext.setDate(startNext.getDate() - ((next - 1) * 7 + today.getDay()));
+          if (selectedKey < keyOf(startNext)) {
+            selectedKey = null;
+            dayDetail = null;
+          }
+        }
         changed.Fire();
       }
     };
@@ -521,12 +824,21 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
         // deselects the current day, if any.
         if (selectedKey !== null) {
           selectedKey = null;
+          dayDetail = null;
           changed.Fire();
         }
         return;
       }
       const key = entry.key;
-      selectedKey = selectedKey === key ? null : key;
+      if (selectedKey === key) {
+        // Clicking the selected day again closes its detail.
+        selectedKey = null;
+        dayDetail = null;
+        changed.Fire();
+        return;
+      }
+      selectedKey = key;
+      startDayDetail(key, entry.sessions);
       changed.Fire();
     });
     // A pointer-up outside the canvas clears a stuck hover highlight.
@@ -570,7 +882,20 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
     ];
 
     const selected = selectedKey ? findDay(grid, selectedKey) : undefined;
-    if (selected) children.push(detailBlock(selected, T));
+    if (selected && dayDetail && dayDetail.day === selectedKey) {
+      // Loading and ready details both render from here; render itself
+      // stays synchronous.
+      children.push(buildDetail(dayDetail, formatDate(selected.date, T), T));
+    } else if (selected) {
+      // Defensive: the detail always starts on pointer-down, but if the
+      // state were ever lost, keep just the header row visible.
+      children.push(
+        ui.col(
+          { gap: 4, pt: 4 },
+          [ui.text(T("sessionsOnDate", { date: formatDate(selected.date, T) }), DETAIL_TITLE_STYLE)],
+        ),
+      );
+    }
 
     return card(children);
   };

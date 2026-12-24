@@ -3,7 +3,7 @@
 //
 // Month and weekday abbreviations come from CLDR via the Intl API using the
 // app's own BCP-47 tags — always the Gregorian calendar, no hand translation.
-// The 12 UI strings come from scripts/ui-strings.{a,b,c,d,e}.json
+// The 14 UI strings come from scripts/ui-strings.{a,b,c,d,e}.json
 // (hand-translated batches); en and ru are kept here as constants. Unknown
 // languages fall back to the English UI strings so a catalog is never missing
 // a key, and tags the local ICU build has no data for fall back to English
@@ -37,7 +37,7 @@ const TAGS = {
   uz: "uz-Latn-UZ",
 };
 
-// The 12 UI strings for the languages maintained directly in this repo.
+// The 14 UI strings for the languages maintained directly in this repo.
 const EN_UI = {
   title: "Activity",
   less: "Less",
@@ -50,7 +50,9 @@ const EN_UI = {
   untitled: "Untitled",
   sessionsOnDate: "Sessions on {{date}}",
   moreCount: "+{{count}} more…",
-  hint: "Hover a day to see its activity; click it to list that day's sessions",
+  hint: "Hover a day to see its activity; click it for a per-day breakdown by project, with tokens and spend",
+  loading: "Loading…",
+  total: "Total",
 };
 const RU_UI = {
   title: "Активность",
@@ -64,7 +66,9 @@ const RU_UI = {
   untitled: "Без названия",
   sessionsOnDate: "Сессии за {{date}}",
   moreCount: "Ещё {{count}}…",
-  hint: "Наведите на день, чтобы увидеть активность; клик — список сессий за этот день",
+  hint: "Наведите на день, чтобы увидеть активность; клик — разбор дня по проектам с токенами и затратами",
+  loading: "Загрузка…",
+  total: "Всего",
 };
 
 const UI_KEYS = Object.keys(EN_UI);
