@@ -61,6 +61,15 @@ interface ServerService {
   ): Promise<{ ok: boolean; status: number; json?: any }>;
 }
 
+interface StoreValue<T> {
+  Get(): T;
+  Set(value: T): void;
+}
+
+interface StoreService {
+  Value<T>(name: string, defaultValue: T): StoreValue<T>;
+}
+
 interface ThemeService {
   Changed: HostSignal;
 }
@@ -387,6 +396,7 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
   const theme = ctx.GetService("Theme") as ThemeService;
   const i18n = ctx.GetService("I18n") as I18nService;
   const server = ctx.GetService("Server") as ServerService;
+  const store = ctx.GetService("Store") as StoreService;
   const changed = ctx.CreateSignal();
   const options = ctx.options;
 
@@ -394,8 +404,12 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
 
   let hoverKey: string | null = null;
   let selectedKey: string | null = null;
-  // Weeks derived from the canvas's measured width (null until first measured).
-  let measuredWeeks: number | null = null;
+  // Weeks derived from the canvas's measured width. Seeded from the last
+  // session's measurement so the very first paint is already the right
+  // size — without this the grid draws at the wide default and looks
+  // squashed until the first pointer event measures the real width.
+  const weeksStore = store.Value<number | null>("weeks", null);
+  let measuredWeeks: number | null = weeksStore.Get();
 
   // Expensive session data, rebuilt only when the generation moves: every
   // hover change re-renders but must not re-list and re-bucket sessions.
@@ -788,6 +802,7 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
       const next = clampWeeks(Math.floor((w + GAP) / STEP));
       if (next !== measuredWeeks) {
         measuredWeeks = next;
+        weeksStore.Set(next);
         // A narrower grid drops its oldest weeks; a selected day that
         // falls out of range must not linger as invisible state — its
         // first click back would read as a toggle-off.

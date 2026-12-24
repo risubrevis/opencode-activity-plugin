@@ -4,3 +4,6 @@ version = "0.4.0"
 contract = "1.22"
 description = "GitHub-style activity heatmap of your OpenCode sessions on the Home screen"
 entry = "init.ts"
+
+[[stores]]
+name = "weeks"
