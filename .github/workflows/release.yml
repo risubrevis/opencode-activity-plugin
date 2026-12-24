@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p dist
           zip -r dist/opencode-activity-plugin.zip . \
-            -x '.git/*' '.github/*' 'dist/*' 'scripts/*' 'assets/*' 'README.md' 'SKILL.md' '.gitignore'
+            -x '.git/*' '.github/*' 'dist/*' 'scripts/*' 'assets/*' 'SPONSORS.md' 'README.md' 'SKILL.md' '.gitignore'
 
       - name: Publish rolling release
         env:
