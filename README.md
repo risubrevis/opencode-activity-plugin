@@ -98,10 +98,6 @@ CLI install: `opencode plugin remove github:risubrevis/opencode-activity-plugin#
 
 Locale catalogs live in `locales/*.json` — one for every UI language OpenCode Desktop ships (64 locales, including RTL languages such as Arabic, Hebrew, Persian and Urdu). The language is selected automatically from the app language via I18n, falling back to English. Month and weekday abbreviations come from CLDR; to regenerate the catalogs after editing the UI strings run `node scripts/gen-locales.mjs`.
 
-## Origin
-
-Adapted from the author's earlier AIAssistant web-ui activity widget (SvelteKit + Tauri): same hue-140 palette, 13px cells with a 3px gap, and the same level thresholds.
-
 ## License
 
 [MIT](LICENSE)
