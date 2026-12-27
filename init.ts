@@ -164,6 +164,9 @@ const MAX_GROUP_ROWS = 6;
 const MAX_GROUPS = 6;
 // Fixed width of the tokens and cost table columns, in points.
 const STAT_COL_W = 64;
+// Left indent of a session title inside a project table, in points, so
+// session rows read as children of the project header above them.
+const SESSION_INDENT = 10;
 // Page-walk safety valve for subagent listings (500 sessions a page).
 const MAX_PAGES = 10;
 // A chat and the subagent levels under it: the chat itself, the sessions
@@ -1094,18 +1097,29 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
           ? T("total") + ": –"
           : T("total") + ": " + (someFailed ? "≈" : "") + statText(detail.tokens, detail.cost),
         TOTAL_STYLE,
-        { key: "detail-total", help: allFailed ? T("failedHelp") : someFailed ? T("partialHelp") : undefined },
+        // `mb` adds to the column's 4pt gap: the sum line keeps clear
+        // space above the project tables instead of crowding the first
+        // header row.
+        {
+          key: "detail-total",
+          mb: 4,
+          help: allFailed ? T("failedHelp") : someFailed ? T("partialHelp") : undefined,
+        },
       ),
     );
     const shownGroups = detail.groups.slice(0, MAX_GROUPS);
-    for (const g of shownGroups) {
+    for (let gi = 0; gi < shownGroups.length; gi++) {
+      const g = shownGroups[gi];
       // One bordered table per project: a header row with the project's
       // totals, then the chat rows. Every row shares the same column
       // geometry — the title grows, tokens and cost are fixed centered
       // columns — so names and numbers line up across the whole table.
       const rows = g.rows.slice(0, MAX_GROUP_ROWS);
       children.push(
-        ui.col({ gap: 0, key: "table:" + g.directory }, [
+        // Between two project tables the space doubles (`mb` on top of
+        // the column's 4pt gap), so separate projects do not read as one
+        // table; the last table keeps the plain gap.
+        ui.col({ gap: 0, key: "table:" + g.directory, mb: gi + 1 < shownGroups.length ? 4 : 0 }, [
           // Header row: a 1pt top rule and a 2pt rule under it.
           ui.frame(
             { direction: "row", align: "center", px: 8, py: 4, border: "border-weak", borderSides: [1, 0, 2, 0], key: "grouprow:" + g.directory },
@@ -1121,7 +1135,7 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
               // closes the table.
               { direction: "row", align: "center", px: 8, py: 3, border: "border-weak", borderSides: [0, 0, 1, 0], key: "row:" + s.id },
               [
-                ui.text(s.title || T("untitled"), SESSION_ROW_STYLE, { grow: 1, help: s.title || undefined, key: "rowtitle:" + s.id }),
+                ui.text(s.title || T("untitled"), SESSION_ROW_STYLE, { grow: 1, pl: SESSION_INDENT, help: s.title || undefined, key: "rowtitle:" + s.id }),
                 // A chat that never ran a step shows an honest "0", a
                 // failed fetch an en dash in BOTH columns — never a
                 // confident zero, never a "free" price; the tooltip says why.
