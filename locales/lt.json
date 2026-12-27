@@ -13,6 +13,8 @@
   "hint": "Užveskite žymeklį ant dienos, kad pamatytumėte jos aktyvumą; spustelėkite, kad pamatytumėte dienos išskaidymą pagal projektus su žetonais ir išlaidomis",
   "loading": "Įkeliama…",
   "total": "Iš viso",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "sk",
   "wd.1": "pr",
   "wd.2": "an",

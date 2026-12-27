@@ -13,6 +13,8 @@
   "hint": "Ҳангоми нишон додан ба рӯз фаъолияти он намоён мешавад; бо зер кардан тақсими рӯз барои ҳар лоиҳа, бо токенҳо ва хароҷот намоён мешавад",
   "loading": "Боркунӣ…",
   "total": "Ҳамагӣ",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "Яшб",
   "wd.1": "Дшб",
   "wd.2": "Сшб",

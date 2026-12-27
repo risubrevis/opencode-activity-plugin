@@ -13,6 +13,8 @@
   "hint": "Før músina yvir ein dag fyri at síggja virksemið; klikka fyri eina sundurbroyting av deginum, við tokens og útgjøldum",
   "loading": "Innlesur…",
   "total": "Samtals",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "sun",
   "wd.1": "mán",
   "wd.2": "týs",

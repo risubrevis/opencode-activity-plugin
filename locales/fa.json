@@ -13,6 +13,8 @@
   "hint": "برای دیدن فعالیت هر روز، نشانگر را روی آن نگه دارید؛ برای تفکیک روزانه به تفکیک پروژه، همراه با توکن‌ها و هزینه‌ها، کلیک کنید",
   "loading": "در حال بارگذاری…",
   "total": "مجموع",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "یکشنبه",
   "wd.1": "دوشنبه",
   "wd.2": "سه‌شنبه",

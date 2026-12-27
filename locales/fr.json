@@ -13,6 +13,8 @@
   "hint": "Survolez un jour pour voir son activité ; cliquez pour le détail du jour par projet, avec jetons et dépenses",
   "loading": "Chargement…",
   "total": "Total",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "dim",
   "wd.1": "lun",
   "wd.2": "mar",

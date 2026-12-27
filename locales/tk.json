@@ -13,6 +13,8 @@
   "hint": "Işjeňligini görmek üçin kursoru günüň üstüne getiriň; günüň taslamalar boýunça bölünmesini, tokenleri we harajatlary görmek üçin basyň",
   "loading": "Ýüklenýär…",
   "total": "Jemi",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "Ýek",
   "wd.1": "Duş",
   "wd.2": "Siş",

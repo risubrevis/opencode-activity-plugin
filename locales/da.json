@@ -13,6 +13,8 @@
   "hint": "Hold markøren over en dag for at se dens aktivitet; klik for at se dagens fordeling pr. projekt med tokens og forbrug",
   "loading": "Indlæser…",
   "total": "I alt",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "søn",
   "wd.1": "man",
   "wd.2": "tirs",

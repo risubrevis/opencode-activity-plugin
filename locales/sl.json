@@ -13,6 +13,8 @@
   "hint": "Z miško se ustavite na dnevu in si oglejte njegovo dejavnost; s klikom si oglejte razčlenitev dneva po projektih, z žetoni in stroški",
   "loading": "Nalaganje…",
   "total": "Skupaj",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "ned",
   "wd.1": "pon",
   "wd.2": "tor",

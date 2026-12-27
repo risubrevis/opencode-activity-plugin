@@ -13,6 +13,8 @@
   "hint": "Færðu bendinn yfir dag til að sjá virkni hans; smelltu til að sjá uppskiptingu dagsins eftir verkefnum með táknum og útgjöldum",
   "loading": "Hleður…",
   "total": "Samtals",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "sun",
   "wd.1": "mán",
   "wd.2": "þri",

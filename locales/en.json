@@ -13,6 +13,8 @@
   "hint": "Hover a day to see its activity; click it for a per-day breakdown by project, with tokens and spend",
   "loading": "Loading…",
   "total": "Total",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "Sun",
   "wd.1": "Mon",
   "wd.2": "Tue",

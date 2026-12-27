@@ -13,6 +13,8 @@
   "hint": "Mit der Maus über einen Tag fahren, um dessen Aktivität zu sehen; per Klick die Aufschlüsselung des Tages nach Projekten mit Tokens und Ausgaben",
   "loading": "Wird geladen…",
   "total": "Gesamt",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "So",
   "wd.1": "Mo",
   "wd.2": "Di",

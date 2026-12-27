@@ -13,6 +13,8 @@
   "hint": "کِسے دِن اتے ہوور کرو تاں اوہدی سرگرمی وکّھے گی؛ کلک کرن نال ہر پراجیکٹ مطابق اُس دِن دی وضاحت وکّھے گی، ٹوکن اتے خرچے نال",
   "loading": "لوڈ ہو رہیا اے…",
   "total": "کل",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "اتوار",
   "wd.1": "پیر",
   "wd.2": "منگل",

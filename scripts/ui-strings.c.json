@@ -10,7 +10,7 @@
     "noSessions": "暂无会话",
     "untitled": "无标题",
     "sessionsOnDate": "{{date}}的会话",
-    "moreCount": "还有 {{count}} 个…",
+    "moreCount": "+还有 {{count}} 个…",
     "loading": "加载中…",
     "total": "总计",
     "hint": "悬停在某天可查看当天活动；点击可查看按项目细分的当日明细（含 token 和费用）"
@@ -26,7 +26,7 @@
     "noSessions": "尚無工作階段",
     "untitled": "未命名",
     "sessionsOnDate": "{{date}}的工作階段",
-    "moreCount": "還有 {{count}} 個…",
+    "moreCount": "+還有 {{count}} 個…",
     "loading": "載入中…",
     "total": "總計",
     "hint": "懸停在特定日期可查看當天活動；點擊可查看按專案細分的當日明細（含 token 與費用）"
@@ -42,7 +42,7 @@
     "noSessions": "セッションはまだありません",
     "untitled": "無題",
     "sessionsOnDate": "{{date}}のセッション",
-    "moreCount": "他 {{count}} 件…",
+    "moreCount": "+他 {{count}} 件…",
     "loading": "読み込み中…",
     "total": "合計",
     "hint": "日にカーソルを合わせるとその日のアクティビティを表示。クリックするとプロジェクト別の内訳（トークン数と費用）を確認できます"
@@ -58,7 +58,7 @@
     "noSessions": "아직 세션이 없습니다",
     "untitled": "제목 없음",
     "sessionsOnDate": "{{date}} 세션",
-    "moreCount": "{{count}}개 더 보기…",
+    "moreCount": "+{{count}}개 더 보기…",
     "loading": "불러오는 중…",
     "total": "합계",
     "hint": "날 위에 마우스를 올리면 활동이 표시되고, 클릭하면 프로젝트별 세부 내역에서 토큰과 비용을 확인할 수 있습니다"
@@ -74,7 +74,7 @@
     "noSessions": "ยังไม่มีเซสชัน",
     "untitled": "ไม่มีชื่อ",
     "sessionsOnDate": "เซสชันวันที่ {{date}}",
-    "moreCount": "อีก {{count}}…",
+    "moreCount": "+อีก {{count}}…",
     "loading": "กำลังโหลด…",
     "total": "รวม",
     "hint": "ชี้ที่วันเพื่อดูกิจกรรมของวันนั้น คลิกเพื่อดูรายละเอียดแยกตามโปรเจกต์ พร้อมโทเค็นและค่าใช้จ่าย"
@@ -90,7 +90,7 @@
     "noSessions": "Chưa có phiên nào",
     "untitled": "Không có tiêu đề",
     "sessionsOnDate": "Phiên ngày {{date}}",
-    "moreCount": "Còn {{count}} nữa…",
+    "moreCount": "+Còn {{count}} nữa…",
     "loading": "Đang tải…",
     "total": "Tổng",
     "hint": "Di chuột lên một ngày để xem hoạt động; nhấp để xem chi tiết ngày theo từng dự án, gồm token và chi phí"
@@ -106,7 +106,7 @@
     "noSessions": "Belum ada sesi",
     "untitled": "Tanpa judul",
     "sessionsOnDate": "Sesi pada {{date}}",
-    "moreCount": "{{count}} lainnya…",
+    "moreCount": "+{{count}} lainnya…",
     "loading": "Memuat…",
     "total": "Total",
     "hint": "Arahkan kursor ke hari untuk melihat aktivitasnya; klik untuk melihat rincian harian per proyek, dengan token dan pengeluaran"
@@ -122,7 +122,7 @@
     "noSessions": "Belum ada sesi",
     "untitled": "Tanpa tajuk",
     "sessionsOnDate": "Sesi pada {{date}}",
-    "moreCount": "{{count}} lagi…",
+    "moreCount": "+{{count}} lagi…",
     "loading": "Memuatkan…",
     "total": "Jumlah",
     "hint": "Lekapkan pada hari untuk melihat aktivitinya; klik untuk melihat pecahan harian mengikut projek, dengan token dan perbelanjaan"
@@ -138,7 +138,7 @@
     "noSessions": "এখনও কোনো সেশন নেই",
     "untitled": "শিরোনামহীন",
     "sessionsOnDate": "{{date}} তারিখের সেশন",
-    "moreCount": "আরও {{count}}…",
+    "moreCount": "+আরও {{count}}…",
     "loading": "লোড হচ্ছে…",
     "total": "মোট",
     "hint": "কোনো দিনের উপর কার্সর রাখলে সেই দিনের কার্যকলাপ দেখা যায়; ক্লিক করলে প্রকল্প-ভিত্তিক বিবরণ দেখা যায়, টোকেন ও খরচসহ"
@@ -154,7 +154,7 @@
     "noSessions": "अभी कोई सत्र नहीं",
     "untitled": "शीर्षकहीन",
     "sessionsOnDate": "{{date}} के सत्र",
-    "moreCount": "{{count}} और…",
+    "moreCount": "+{{count}} और…",
     "loading": "लोड हो रहा है…",
     "total": "कुल",
     "hint": "किसी दिन पर होवर करें तो उसकी गतिविधि दिखती है; क्लिक करें तो प्रोजेक्ट-वार विवरण दिखता है, टोकन और खर्च सहित"
@@ -170,7 +170,7 @@
     "noSessions": "अझै कुनै सत्र छैन",
     "untitled": "शीर्षकहीन",
     "sessionsOnDate": "{{date}} का सत्रहरू",
-    "moreCount": "थप {{count}}…",
+    "moreCount": "+थप {{count}}…",
     "loading": "लोड हुँदै…",
     "total": "जम्मा",
     "hint": "कुनै दिनमा होभर गर्दा त्यसको गतिविधि देखिन्छ; क्लिक गर्दा परियोजना अनुसारको दैनिक विवरण देखिन्छ, टोकन र खर्चसहित"
@@ -186,7 +186,7 @@
     "noSessions": "Суналт байхгүй байна",
     "untitled": "Гарчиггүй",
     "sessionsOnDate": "{{date}}-ны суналт",
-    "moreCount": "Өөр {{count}}…",
+    "moreCount": "+Өөр {{count}}…",
     "loading": "Ачаалж байна…",
     "total": "Нийт",
     "hint": "Өдөр дээр хулгана аваачвал идэвх харагдана. Дараадвал өдрийн задаргаа төсөл тус бүрээр, токен болон зардлын хамт харагдана"
@@ -202,7 +202,7 @@
     "noSessions": "ဆက်ရှင် မရှိသေးပါ",
     "untitled": "ခေါင်းစဉ်မရှိ",
     "sessionsOnDate": "{{date}} ဆက်ရှင်များ",
-    "moreCount": "နောက်ထပ် {{count}}…",
+    "moreCount": "+နောက်ထပ် {{count}}…",
     "loading": "ဖွင့်နေသည်…",
     "total": "စုစုပေါင်း",
     "hint": "မောက်စ်ကို ရက်ပေါ်တွင် တင်ထားလျှင် လုပ်ဆောင်မှုကို မြင်ရမည်။ နှိပ်လျှင် ပရောဂျက်အလိုက် တိုကင်နှင့် ကုန်ကျစရိတ်ပါဝင်သော အသေးစိတ်ကို ကြည့်နိုင်သည်။"
@@ -218,7 +218,7 @@
     "noSessions": "មិនទាន់មានវគ្គ",
     "untitled": "គ្មានចំណងជើង",
     "sessionsOnDate": "វគ្គនៅ {{date}}",
-    "moreCount": "{{count}} ទៀត…",
+    "moreCount": "+{{count}} ទៀត…",
     "loading": "កំពុងផ្ទុក…",
     "total": "សរុប",
     "hint": "ដាក់កណ្ដុរលើថ្ងៃដើម្បីមើលសកម្មភាពរបស់វា។ ចុចដើម្បីមើលការបំបែកតាមថ្ងៃតាមគម្រោងនីមួយៗ រួមទាំងតូខឹន និងការចំណាយ"
@@ -234,7 +234,7 @@
     "noSessions": "ຍັງບໍ່ມີເຊດຊັນ",
     "untitled": "ບໍ່ມີຊື່",
     "sessionsOnDate": "ເຊດຊັນ {{date}}",
-    "moreCount": "ອີກ {{count}}…",
+    "moreCount": "+ອີກ {{count}}…",
     "loading": "ກຳລັງໂຫຼດ…",
     "total": "ລວມ",
     "hint": "ວາງເມົາສວາງວັນເພື່ອເບິ່ງກິດຈະກຳ; ຄິກເພື່ອເບິ່ງລາຍລະອຽດຕໍ່ວັນ ແຍກຕາມໂຄງການ ພ້ອມທັງໂທເຄັນ ແລະ ຄ່າໃຊ້ຈ່າຍ"
@@ -250,7 +250,7 @@
     "noSessions": "තවම සැසි නැත",
     "untitled": "නම් නොකළ",
     "sessionsOnDate": "{{date}} දින සැසි",
-    "moreCount": "තවත් {{count}}ක්…",
+    "moreCount": "+තවත් {{count}}ක්…",
     "loading": "පූරණය වෙමින්…",
     "total": "එකතුව",
     "hint": "දිනයක් මත හෝවර් කරන්න එහි ක්‍රියාකාරකම බැලීමට; ක්ලික් කරන්න ව්‍යාපෘති අනුව දින විස්තරය බැලීමට, ටෝකන සහ වියදම් සමඟ"
@@ -266,7 +266,7 @@
     "noSessions": "ჯერ სესიები არ არის",
     "untitled": "უსათაურო",
     "sessionsOnDate": "{{date}}-ის სესიები",
-    "moreCount": "კიდევ {{count}}…",
+    "moreCount": "+კიდევ {{count}}…",
     "loading": "იტვირთება…",
     "total": "სულ",
     "hint": "დღეზე მიიყვანეთ მაუსი აქტივობის სანახავად; დააწკაპუნეთ პროექტების მიხედვით დღიური დეტალებისთვის, ტოკენებითა და ხარჯებით"
@@ -282,7 +282,7 @@
     "noSessions": "Դեռ սեսիաներ չկան",
     "untitled": "Առանց վերնագրի",
     "sessionsOnDate": "{{date}}-ի սեսիաներ",
-    "moreCount": "ևս {{count}}…",
+    "moreCount": "+ևս {{count}}…",
     "loading": "Բեռնում է…",
     "total": "Ընդհանուր",
     "hint": "Ուղղեք ցուցիչը օրվա վրա՝ գործունեությունը տեսնելու համար, սեղմեք՝ օրվա մանրամասները ըստ նախագծերի տեսնելու համար՝ տոքեններով և ծախսերով"
@@ -298,7 +298,7 @@
     "noSessions": "እስካሁን ክፍለ ጊዜዎች የሉም",
     "untitled": "ርዕስ የሌለው",
     "sessionsOnDate": "ክፍለ ጊዜዎች በ{{date}}",
-    "moreCount": "ተጨማሪ {{count}}…",
+    "moreCount": "+ተጨማሪ {{count}}…",
     "loading": "በመጫን ላይ…",
     "total": "ጠቅላላ",
     "hint": "እንቅስቃሴውን ለማየት በቀኑ ላይ ይቆዩ፤ የቀኑን ዝርዝር በፕሮጀክት ለማየት ይንኩ፣ ቶከኖችና ወጪዎችን ጨምሮ"
@@ -314,7 +314,7 @@
     "noSessions": "ལཱ་ཐུན་ད་ཕན་མེད",
     "untitled": "ཁ་བྱང་མེད",
     "sessionsOnDate": "{{date}} ལུ་ལཱ་ཐུན",
-    "moreCount": "ལྷག་མ་{{count}}…",
+    "moreCount": "+ལྷག་མ་{{count}}…",
     "loading": "ལཱ་ཐུན་ཚུ་འབྱོར་བཞིནཔ…",
     "total": "ཡོངས་བསྡོམས",
     "hint": "ཉིནམ་གཅིག་ལུ་མིག་གཏད་པ་ལས་ལཱ་འབད་མཐོངམ་ཨིན་པས། ཀླིཀ་འབདཝ་ལས་ཉིནམ་དེ་གི་ལཱ་ཐུན་ཚུ་ལཱ་སྡེ་སོ་སོ་སྦེ་རྒྱས་བཤད་མཐོངམ་ཨིན། ཊཱ་ཀེན་དང་འགྲོ་སྒོ་ཚུད་ཡོད།"

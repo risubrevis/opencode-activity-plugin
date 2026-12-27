@@ -13,6 +13,8 @@
   "hint": "Najeďte myší na den a zobrazte jeho aktivitu; kliknutím zobrazíte rozpad dne podle projektů s tokeny a výdaji",
   "loading": "Načítání…",
   "total": "Celkem",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "ne",
   "wd.1": "po",
   "wd.2": "út",

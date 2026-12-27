@@ -13,6 +13,8 @@
   "hint": "Пређите мишем преко дана да видите његову активност; кликните за поделу дана по пројектима, са токенима и потрошњом",
   "loading": "Учитавање…",
   "total": "Укупно",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "нед",
   "wd.1": "пон",
   "wd.2": "уто",

@@ -13,6 +13,8 @@
   "hint": "Treceți cursorul peste o zi pentru a vedea activitatea ei; dați clic pentru defalcare zilei pe proiecte, cu tokenuri și cheltuieli",
   "loading": "Se încarcă…",
   "total": "Total",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "dum",
   "wd.1": "lun",
   "wd.2": "mar",

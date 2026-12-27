@@ -13,6 +13,8 @@
   "hint": "Günün fəaliyyətini görmək üçün kursoru günün üzərinə gətirin; günün layihələr üzrə bölgüsünü, tokenləri və xərcləri görmək üçün klikləyin",
   "loading": "Yüklənir…",
   "total": "Cəmi",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "B",
   "wd.1": "B.E",
   "wd.2": "Ç.A",

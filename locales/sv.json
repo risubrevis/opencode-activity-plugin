@@ -13,6 +13,8 @@
   "hint": "Hovra över en dag för att se dess aktivitet; klicka för en uppdelning av dagen per projekt, med tokens och kostnader",
   "loading": "Läser in…",
   "total": "Totalt",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "sön",
   "wd.1": "mån",
   "wd.2": "tis",

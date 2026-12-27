@@ -13,6 +13,8 @@
   "hint": "Novietojiet kursoru virs dienas, lai redzētu tās aktivitāti; noklikšķiniet, lai skatītu dienas sadalījumu pa projektiem ar tokeniem un izdevumiem",
   "loading": "Notiek ielāde…",
   "total": "Kopā",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "Svētd",
   "wd.1": "Pirmd",
   "wd.2": "Otrd",

@@ -13,6 +13,8 @@
   "hint": "مرِّر مؤشر الفأرة فوق يوم لعرض نشاطه؛ انقر لعرض تفصيل ذلك اليوم حسب المشروع، مع التوكنات والتكاليف",
   "loading": "جار التحميل…",
   "total": "الإجمالي",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "الأحد",
   "wd.1": "الاثنين",
   "wd.2": "الثلاثاء",

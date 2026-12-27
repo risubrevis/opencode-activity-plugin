@@ -13,6 +13,8 @@
   "hint": "Siirrä osoitin päivän päälle nähdäksesi sen aktiivisuuden; napsauta nähdäksesi päivän erittely projekteittain tokeneilla ja kuluilla",
   "loading": "Ladataan…",
   "total": "Yhteensä",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "su",
   "wd.1": "ma",
   "wd.2": "ti",

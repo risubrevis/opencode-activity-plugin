@@ -13,6 +13,8 @@
   "hint": "הצב את העכבר על יום כדי לראות את הפעילות שלו; לחץ להצגת פירוט יומי לפי פרויקט, עם טוקנים והוצאות",
   "loading": "טוען…",
   "total": "סה\"כ",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "יום א׳",
   "wd.1": "יום ב׳",
   "wd.2": "יום ג׳",

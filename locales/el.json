@@ -13,6 +13,8 @@
   "hint": "Περάστε τον δείκτη πάνω σε μια ημέρα για να δείτε τη δραστηριότητά της· κάντε κλικ για ανάλυση της ημέρας ανά έργο, με tokens και δαπάνες",
   "loading": "Φόρτωση…",
   "total": "Σύνολο",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "Κυρ",
   "wd.1": "Δευ",
   "wd.2": "Τρί",

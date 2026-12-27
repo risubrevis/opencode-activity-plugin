@@ -13,6 +13,8 @@
   "hint": "Vigye az egeret egy napra a tevékenység megtekintéséhez; kattintson a nap projektenkénti bontásáért, tokenekkel és költségekkel",
   "loading": "Betöltés…",
   "total": "Összesen",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "V",
   "wd.1": "H",
   "wd.2": "K",

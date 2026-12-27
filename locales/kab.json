@@ -13,6 +13,8 @@
   "hint": "Sers ɣef w-ass ad twaliḍ armud-is; clic ɣef w-ass ad twaliḍ talqayt n wass s yal taṛujit, s yijiṭuten akked udubaṛ",
   "loading": "Asali…",
   "total": "Asemday",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "Acer",
   "wd.1": "Arim",
   "wd.2": "Aram",

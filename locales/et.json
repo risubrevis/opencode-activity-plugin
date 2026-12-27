@@ -13,6 +13,8 @@
   "hint": "Tõsta kursor päevale, et näha selle aktiivsust; klõpsa, et näha päeva jaotust projektide kaupa koos tokenite ja kuludega",
   "loading": "Laadimine…",
   "total": "Kokku",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "P",
   "wd.1": "E",
   "wd.2": "T",

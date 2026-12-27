@@ -13,6 +13,8 @@
   "hint": "Passeu el cursor per un dia per veure'n l'activitat; feu clic per veure el desglossament del dia per projecte, amb tokens i despeses",
   "loading": "Carregant…",
   "total": "Total",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "dg",
   "wd.1": "dl",
   "wd.2": "dt",

@@ -13,6 +13,8 @@
   "hint": "Bir günün etkinliğini görmek için üzerine gelin; günün projelere göre dökümünü, token ve harcama bilgileriyle görmek için tıklayın",
   "loading": "Yükleniyor…",
   "total": "Toplam",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "Paz",
   "wd.1": "Pzt",
   "wd.2": "Sal",

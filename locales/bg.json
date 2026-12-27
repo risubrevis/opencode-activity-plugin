@@ -13,6 +13,8 @@
   "hint": "Насочете курсора към ден, за да видите активността му; щракнете за разпределение на деня по проекти, с токени и разходи",
   "loading": "Зареждане…",
   "total": "Общо",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "нд",
   "wd.1": "пн",
   "wd.2": "вт",

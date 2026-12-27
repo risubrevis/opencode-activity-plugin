@@ -7,7 +7,7 @@ GitHub-style activity heatmap of your OpenCode sessions, rendered on the OpenCod
 ## Features
 
 - Activity heatmap of your sessions on the Home screen.
-- Hover a day to see its session count; click it for a per-day breakdown grouped by project, with token and spend totals per day, per project and per session (spend shows only when model pricing is configured).
+- Hover a day to see its session count; click it for a per-day breakdown grouped by project, with token and spend totals per day, per project and per session (spend shows only when model pricing is configured). A chat's totals cover its whole life and include the subagent sessions it spawned — the same spend OpenCode reports for that chat — and the open breakdown keeps refreshing itself while chats run. Chats that fail to load show `–` and stay out of the totals.
 - Light and dark palettes (hue-140 green scale).
 - Adaptive width: the grid always ends at the current week against the card's right edge — the number of visible weeks adapts between 8 and 52 to the available width.
 - Localized (falls back to English).
@@ -17,6 +17,9 @@ GitHub-style activity heatmap of your OpenCode sessions, rendered on the OpenCod
 - Sessions are taken from **all connected servers**.
 - Subagent sessions (with a `parentId`) are excluded.
 - A day counts the sessions **started** (created) that day. A session begun on an earlier day never appears on the days it was merely continued or opened.
+- A day's breakdown shows those sessions with their **whole totals**: every token and cent the session spent over its whole life, with the subagent sessions it spawned summed in — the same total OpenCode reports inside the chat, with subagents followed recursively; a subagent tree deeper than three levels shows as failed (`–`) rather than a silently partial sum. Tokens count everything the sessions touched, cache reads included.
+- Failures are never hidden: a chat row that failed to load shows an en dash (`–`) and counts toward no total; the day's total is marked `≈` with a tooltip when some chats failed to load, and shows `–` when none loaded. Numbers, currency and dates are formatted in the app language — local digits, separators and date order.
+- The breakdown refreshes in the background while chats run (throttled to one refresh every couple of seconds), so a day opened during work keeps its numbers current.
 - Sessions without a `created` timestamp never appear.
 - Intensity levels: `0` none, `1` single session, `2` for 2–3, `3` for 4–5, `4` for 6 or more.
 

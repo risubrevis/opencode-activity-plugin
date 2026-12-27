@@ -53,6 +53,8 @@ const EN_UI = {
   hint: "Hover a day to see its activity; click it for a per-day breakdown by project, with tokens and spend",
   loading: "Loading…",
   total: "Total",
+  failedHelp: "Couldn't load usage — click the day again to retry.",
+  partialHelp: "Partial total — some chats failed to load.",
 };
 const RU_UI = {
   title: "Активность",
@@ -65,10 +67,12 @@ const RU_UI = {
   noSessions: "Пока нет сессий",
   untitled: "Без названия",
   sessionsOnDate: "Сессии за {{date}}",
-  moreCount: "Ещё {{count}}…",
+  moreCount: "+ещё {{count}}…",
   hint: "Наведите на день, чтобы увидеть активность; клик — разбор дня по проектам с токенами и затратами",
   loading: "Загрузка…",
   total: "Всего",
+  failedHelp: "Не удалось загрузить — щёлкните день ещё раз, чтобы повторить.",
+  partialHelp: "Неполный итог — часть чатов не загрузилась.",
 };
 
 const UI_KEYS = Object.keys(EN_UI);

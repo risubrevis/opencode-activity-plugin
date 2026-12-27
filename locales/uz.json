@@ -13,6 +13,8 @@
   "hint": "Kuning faoliyatini koʻrish uchun kursorni kun ustiga olib keling; kunning loyihalar boʻyicha tahlilini, tokenlar va xarajatlarni koʻrish uchun bosing",
   "loading": "Yuklanmoqda…",
   "total": "Jami",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "Yak",
   "wd.1": "Dush",
   "wd.2": "Sesh",

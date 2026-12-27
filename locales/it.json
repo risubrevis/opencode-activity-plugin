@@ -13,6 +13,8 @@
   "hint": "Passa il puntatore su un giorno per vederne l'attività; clicca per il dettaglio del giorno per progetto, con token e spese",
   "loading": "Caricamento…",
   "total": "Totale",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "dom",
   "wd.1": "lun",
   "wd.2": "mar",

@@ -13,6 +13,8 @@
   "hint": "Beweeg de muis over een dag om de activiteit te zien; klik voor een uitsplitsing van de dag per project, met tokens en uitgaven",
   "loading": "Laden…",
   "total": "Totaal",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "zo",
   "wd.1": "ma",
   "wd.2": "di",

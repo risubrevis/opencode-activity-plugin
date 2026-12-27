@@ -19,6 +19,9 @@ interface DayEntry {
   sessions: { id: string; title: string; serverId: string; directory: string }[];
 }
 
+// One child session's totals as a session listing reports them.
+type ChildTotals = { id: string; tokens: number; cost: number };
+
 interface CanvasOp {
   kind: "rect";
   rect: [number, number, number, number];
@@ -37,19 +40,38 @@ interface PointerEvt {
   button?: string;
 }
 
+// Plain notifications (theme, i18n): the callback takes no arguments.
 interface HostSignal {
   Connect(cb: () => void): void;
 }
 
+// The widget's own signal — the render invalidator.
 interface LocalSignal {
   Fire(): void;
   Version(): number;
   Connect(cb: () => void): void;
 }
 
+// A session-list change MAY carry the session that changed; the handler
+// tolerates its absence (fail-open: any change still refreshes state).
+interface SessionSignal {
+  Connect(cb: (s?: Session) => void): void;
+}
+
 interface SessionsService {
   List(options?: { server?: string; directory?: string }): Session[];
-  Changed: HostSignal;
+  Changed: SessionSignal;
+}
+
+// One event of the server's event stream.
+interface ServerEventLike {
+  type: string;
+  data?: any;
+}
+
+// The server's event stream subscription: every callback sees one event.
+interface EventSignal {
+  Connect(cb: (e: ServerEventLike) => void): void;
 }
 
 interface ServerService {
@@ -59,6 +81,7 @@ interface ServerService {
     body?: unknown,
     options?: { server?: string },
   ): Promise<{ ok: boolean; status: number; json?: any }>;
+  OnEvent(prefix: string, options?: { server?: string }): EventSignal;
 }
 
 interface StoreValue<T> {
@@ -74,8 +97,23 @@ interface ThemeService {
   Changed: HostSignal;
 }
 
+// The host's number-formatting options (i18n.Number, contract 1.22).
+type NumberFormat = {
+  style?: "decimal" | "percent" | "currency";
+  notation?: "standard" | "compact";
+  currency?: string;
+  maxFractionDigits?: number;
+  localePattern?: boolean;
+};
+
 interface I18nService {
   T(key: string, params?: Record<string, string | number>): string;
+  // Locale-aware formatting: numbers (compact/currency), dates
+  // (style "monthDayYear"), and items joined as the language's long
+  // conjunction.
+  Number(value: number, format?: NumberFormat): string;
+  Date(ms: number, style: string): string;
+  List(items: string[]): string;
   Changed: HostSignal;
 }
 
@@ -108,6 +146,12 @@ interface WindowCtx {
 
 type I18nFn = (key: string, params?: Record<string, string | number>) => string;
 
+// The host's cooperative scheduler, a runtime global.
+declare const task: {
+  spawn(cb: () => unknown): unknown;
+  delay(seconds: number, cb: () => unknown): unknown;
+};
+
 // ---- Layout constants and palettes ----
 
 const CELL = 13;
@@ -120,10 +164,19 @@ const MAX_GROUP_ROWS = 6;
 const MAX_GROUPS = 6;
 // Fixed width of the tokens and cost table columns, in points.
 const STAT_COL_W = 64;
-// Page-walk safety valve per session (200 assistant messages a page).
+// Page-walk safety valve for subagent listings (500 sessions a page).
 const MAX_PAGES = 10;
+// A chat and the subagent levels under it: the chat itself, the sessions
+// it spawned, and (rarely) the sessions those spawned.
+const MAX_TREE_DEPTH = 3;
+// Bound on concurrently in-flight tree fetches (per day and per tree
+// level): a 100-chat day must not fire hundreds of requests at once.
+const MAX_PARALLEL_TREES = 10;
 // Detail cache bound; stale-generation entries are swept past it.
 const DETAIL_CACHE_MAX = 128;
+// Live-detail throttle: session events arrive in bursts while sessions
+// run, and the open day detail re-reads at most this often.
+const REFRESH_SECONDS = 2;
 const MIN_WEEKS = 8;
 const MAX_WEEKS = 52;
 // Weekday-label column width.
@@ -202,44 +255,36 @@ function levelColor(level: number, dark: boolean): string {
   return (dark ? DARK_HEX : LIGHT_HEX)[level - 1];
 }
 
-function formatDate(date: Date, T: I18nFn): string {
-  return T("wd." + date.getDay()) + ", " + date.getDate() + " " + T("mo." + date.getMonth()) + " " + date.getFullYear();
-}
-
 // A JSON field that is not a finite number reads as 0.
 function numberOrZero(v: unknown): number {
   return typeof v === "number" && Number.isFinite(v) ? v : 0;
 }
 
-// 1234567 → "1.2M", 12345 → "12.3K", else the plain integer. The M
-// branch starts just below 1M so a value like 999,970 renders "1.0M"
-// instead of "1000.0K".
-function formatTokens(n: number): string {
-  if (n >= 999_950) return (n / 1_000_000).toFixed(1) + "M";
-  if (n >= 1_000) return (n / 1_000).toFixed(1) + "K";
-  return String(n);
+// The session id a server event's payload carries, whatever shape it
+// arrives in: `sessionID` on most events, `info.id` on full session
+// records, a bare `id` elsewhere. An unrecognized payload answers
+// undefined — the caller treats that as "possibly relevant" (fail-open).
+function sessionIdFrom(event: ServerEventLike): string | undefined {
+  const d = event ? event.data : undefined;
+  if (!d || typeof d !== "object") return undefined;
+  if (typeof d.sessionID === "string") return d.sessionID;
+  if (d.info && typeof d.info.id === "string") return d.info.id;
+  if (typeof d.id === "string") return d.id;
+  return undefined;
 }
 
-// Escalating precision: cents for typical amounts, then three, then
-// four decimals so a tiny-but-nonzero cost never rounds to "$0.000".
-function formatCost(c: number): string {
-  if (c >= 0.01) return c.toFixed(2);
-  if (c >= 0.001) return c.toFixed(3);
-  return c.toFixed(4);
-}
-
-// Money suffix of a stat; a zero cost (no pricing/free model) shows nothing.
-function moneyPart(c: number): string {
-  return c > 0 ? " · $" + formatCost(c) : "";
-}
-
-// Cost cell text: "$1.23", or "" when nothing was priced.
-function costText(c: number): string {
-  return c > 0 ? "$" + formatCost(c) : "";
-}
-
-function statText(tokens: number, cost: number): string {
-  return formatTokens(tokens) + moneyPart(cost);
+// A session record's token counts: everything the session touched, cache
+// reads and writes included (the plugin's token metric since v0.4.0).
+function tokensOf(tk: unknown): number {
+  if (!tk || typeof tk !== "object") return 0;
+  const t = tk as {
+    input?: unknown;
+    output?: unknown;
+    reasoning?: unknown;
+    cache?: { read?: unknown; write?: unknown };
+  };
+  return numberOrZero(t.input) + numberOrZero(t.output) + numberOrZero(t.reasoning) +
+    numberOrZero(t.cache?.read) + numberOrZero(t.cache?.write);
 }
 
 // Last "/"-separated segment of a project directory ("?" when empty).
@@ -247,6 +292,22 @@ function projectLabel(directory: string): string {
   if (!directory) return "?";
   const i = directory.lastIndexOf("/");
   return i >= 0 ? directory.slice(i + 1) : directory;
+}
+
+// Run `fn` over `items` with at most `size` promises in flight: enough
+// parallelism to keep the detail loading fast, bounded so a big day
+// cannot stampede the server with hundreds of simultaneous requests.
+async function mapInBatches<T, R>(
+  items: T[],
+  size: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const out: R[] = [];
+  for (let i = 0; i < items.length; i += size) {
+    const batch = await Promise.all(items.slice(i, i + size).map(fn));
+    out.push(...batch);
+  }
+  return out;
 }
 
 // ---- Metric ----
@@ -400,6 +461,31 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
   const changed = ctx.CreateSignal();
   const options = ctx.options;
 
+  // ---- Locale-aware text (needs the i18n service, so window scope) ----
+  // Words shown to the user still go through T(...) at the call sites;
+  // these helpers only format numbers and dates with the host's locale
+  // machinery (Number: compact tokens, currency with escalating
+  // precision; Date: "monthDayYear"), so every locale renders its own
+  // conventions instead of hand-rolled K/M and "$".
+  const formatTokens = (n: number): string =>
+    n >= 1000 ? i18n.Number(n, { notation: "compact", maxFractionDigits: 1 }) : i18n.Number(n);
+  // Escalating precision kept from the hand-rolled version: cents for
+  // typical amounts, then three, then four decimals so a
+  // tiny-but-nonzero cost never rounds away. Zero shows nothing — no
+  // pricing / free model.
+  const costText = (c: number): string =>
+    c > 0
+      ? i18n.Number(c, {
+          style: "currency",
+          currency: "USD",
+          maxFractionDigits: c >= 0.01 ? 2 : c >= 0.001 ? 3 : 4,
+        })
+      : "";
+  const moneyPart = (c: number): string => (c > 0 ? " · " + costText(c) : "");
+  const statText = (tokens: number, cost: number): string => formatTokens(tokens) + moneyPart(cost);
+  const formatDate = (date: Date, T: I18nFn): string =>
+    T("wd." + date.getDay()) + ", " + i18n.Date(date.getTime(), "monthDayYear");
+
   // ---- Widget state (per window instance, not module scope) ----
 
   let hoverKey: string | null = null;
@@ -411,22 +497,28 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
   const weeksStore = store.Value<number | null>("weeks", null);
   let measuredWeeks: number | null = weeksStore.Get();
 
-  // Expensive session data, rebuilt only when the generation moves: every
-  // hover change re-renders but must not re-list and re-bucket sessions.
-  let dataGeneration = 0;
-  let dataCache: {
+  // The session snapshot behind the day buckets and the subagent
+  // topology: built once per data generation, not per render. Declared
+  // above its first use, alongside the rest of the window state.
+  interface DataCache {
     generation: number;
     sessionCount: number;
     days: Map<string, DayEntry>;
     createdKeys: string[];
-  } | null = null;
+    // Sessions the app's list reports as having subagent sessions of
+    // their own. `null` when the list carries no parent links at all (it
+    // then lists top-level sessions only) — the tree walk then asks for
+    // the levels below blindly, bounded by MAX_TREE_DEPTH.
+    subagentParents: Set<string> | null;
+  }
+
+  // Expensive session data, rebuilt only when the generation moves: every
+  // hover change re-renders but must not re-list and re-bucket sessions.
+  let dataGeneration = 0;
+  let dataCache: DataCache | null = null;
 
   theme.Changed.Connect(() => changed.Fire());
   i18n.Changed.Connect(() => changed.Fire());
-  sessions.Changed.Connect(() => {
-    dataGeneration++;
-    changed.Fire();
-  });
 
   // ---- Day detail (async aggregate; per window instance) ----
 
@@ -435,8 +527,8 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
     title: string;
     tokens: number;
     cost: number;
-    // The per-day fetch failed (offline server, non-2xx, bad body): the
-    // row renders an en dash instead of a confident zero, and the
+    // The fetch of its tree failed (offline server, non-2xx, bad body):
+    // the row renders an en dash instead of a confident zero, and the
     // detail is never cached.
     failed: boolean;
   }
@@ -446,6 +538,10 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
     tokens: number;
     cost: number;
   }
+  // One chat's summed tree: the ids it covers (chat + subagents), its
+  // totals, and whether any fetch in it failed. This is the unit the day
+  // detail caches per chat — a refresh re-reads only the dirty ones.
+  type TreeResult = { ids: string[]; tokens: number; cost: number; failed: boolean };
   interface DayDetail {
     day: string;
     attempt: number;
@@ -453,6 +549,12 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
     groups: ProjectGroup[];
     tokens: number;
     cost: number;
+    // Rows whose tree fetch failed: excluded from every sum (unknown is
+    // not zero) and reported so the total line can mark itself partial.
+    failedCount: number;
+    // Every session this detail summed: its chats and their subagent
+    // sessions. Session events outside this set cannot move its numbers.
+    treeIds: Set<string>;
   }
 
   // The detail currently shown; null when no day is selected. Cleared on
@@ -461,131 +563,470 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
   let dayDetail: DayDetail | null = null;
   // Monotonic counter for stale-response guards.
   let detailAttempt = 0;
-  // Ready details, keyed by day; `gen` is checked against dataGeneration on
-  // lookup, stale entries are swept lazily on insert.
+  // Ready details, keyed by day. `gen` stamps the data generation they
+  // were built from; stale entries are swept lazily on insert.
   const detailCache = new Map<string, { gen: number; detail: DayDetail }>();
 
-  const startDayDetail = (dayKey: string, daySessions: DayEntry["sessions"]) => {
-    const cached = detailCache.get(dayKey);
-    const attempt = ++detailAttempt;
-    if (cached) {
-      // Stale-while-revalidate: show the cached detail at once — good
-      // enough for a click — and refresh it in the background. The stale
-      // detail is re-stamped with the new attempt so the guard accepts
-      // the refreshed result when it lands.
-      dayDetail = { ...cached.detail, attempt };
-      if (cached.gen === dataGeneration) return;
-      task.spawn(() => loadDayDetail(dayKey, daySessions, attempt));
-      return;
+  const ensureData = (): DataCache => {
+    // Single source of the parent-id filter; the expensive listing and
+    // bucketing runs once per data generation, not per render.
+    if (dataCache === null || dataCache.generation !== dataGeneration) {
+      const all = sessions.List({ server: "*" });
+      const userSessions = all.filter((s) => !s.parentId);
+      let subagentParents: Set<string> | null = null;
+      for (const s of all) {
+        if (s.parentId) {
+          if (subagentParents === null) subagentParents = new Set();
+          subagentParents.add(s.parentId);
+        }
+      }
+      const { days, createdKeys } = collectDays(userSessions);
+      dataCache = {
+        generation: dataGeneration,
+        sessionCount: userSessions.length,
+        days,
+        createdKeys,
+        subagentParents,
+      };
     }
-    dayDetail = { day: dayKey, attempt, tag: "loading", groups: [], tokens: 0, cost: 0 };
-    task.spawn(() => loadDayDetail(dayKey, daySessions, attempt));
+    return dataCache;
   };
 
-  // One session's per-day usage. The message endpoint answers
-  // { data, cursor }, pages newest-first (200 per page max), and
-  // assistant messages carry time: { created, ... }, tokens and cost.
-  // Pages within a session are sequential (the cursor chains); the
-  // caller fetches sessions in parallel.
-  const sumSessionDayUsage = async (
-    s: DayEntry["sessions"][number],
-    dayStartMs: number,
-    dayEndMs: number,
-  ): Promise<{ tokens: number; cost: number; failed: boolean }> => {
-    let tokens = 0;
-    let cost = 0;
+  interface DetailRequest {
+    daySessions: DayEntry["sessions"];
+    subagentParents: Set<string> | null;
+    // The data generation the snapshot came from.
+    gen: number;
+    // Top-level chat ids to re-read, or null for every chat of the day.
+    only: Set<string> | null;
+  }
+
+  // The load that is fetching right now (only the open detail's is ever
+  // loaded), and whether a refresh was asked for while it ran.
+  let loadingKey: { day: string; attempt: number } | null = null;
+  let detailDirty = false;
+
+  // The tree results behind the detail last built, keyed by the day's
+  // top-level chat ids — the basis of partial re-reads: a refresh
+  // re-fetches only the trees a dirty id touched, not the whole day.
+  let dayResults: { day: string; results: Map<string, TreeResult> } | null = null;
+  // Sessions an event touched since the last re-read (even ones outside
+  // the current trees — a new chat or subagent). Snapshotted and cleared
+  // by the load spawned for them.
+  const dirtyIds = new Set<string>();
+
+  // Dropping the selection also drops the incremental state behind it:
+  // the next day must merge nothing from this one.
+  const clearDetailState = () => {
+    dayDetail = null;
+    dayResults = null;
+    dirtyIds.clear();
+  };
+
+  // Builds one day's tree-read REQUEST from the current snapshot and
+  // begins the load that fulfils it. Reading the snapshot here (fresh,
+  // not from stale state) keeps background refreshes current: a chat
+  // created since the day was first opened joins its detail on the
+  // next refresh.
+  const beginLoad = (dayKey: string, attempt: number, only: Set<string> | null = null) => {
+    const cache = ensureData();
+    const request: DetailRequest = {
+      daySessions: cache.days.get(dayKey)?.sessions ?? [],
+      subagentParents: cache.subagentParents,
+      gen: cache.generation,
+      only,
+    };
+    // This load now owns every dirty mark present at its spawn; events
+    // landing while it runs re-mark them for the next round.
+    dirtyIds.clear();
+    loadingKey = { day: dayKey, attempt };
+    task.spawn(() => loadDayDetail(dayKey, request, attempt));
+  };
+
+  const startDayDetail = (dayKey: string) => {
+    const cached = detailCache.get(dayKey);
+    const attempt = ++detailAttempt;
+    detailDirty = false; // a fresh selection owes nothing to older asks
+    // Incremental results of ANOTHER day are useless here; a same-day
+    // re-selection keeps them only until the full load below lands.
+    if (dayResults !== null && dayResults.day !== dayKey) dayResults = null;
+    if (cached) {
+      // Stale-while-revalidate: show the cached detail at once — good
+      // enough for a click — and always refresh it in the background: a
+      // chat's usage grows while it runs, so a cached number is never the
+      // last word. The stale detail is re-stamped with the new attempt so
+      // the guard accepts the refreshed result when it lands.
+      dayDetail = { ...cached.detail, attempt };
+    } else {
+      dayDetail = { day: dayKey, attempt, tag: "loading", groups: [], tokens: 0, cost: 0, failedCount: 0, treeIds: new Set<string>() };
+    }
+    beginLoad(dayKey, attempt);
+  };
+
+  // Background refresh of the detail on screen: its numbers move while a
+  // chat or one of its subagents runs. What is on screen is left alone
+  // until the fresh detail lands — a superseded or failed answer never
+  // replaces it.
+  const revalidateOpenDetail = () => {
+    const key = selectedKey;
+    if (key === null || dayDetail === null || dayDetail.day !== key) return;
+    if (loadingKey !== null && loadingKey.day === key) {
+      // A load for this detail is already running. Superseding it would
+      // throw away a good in-flight answer whenever the refresh then
+      // fails — mark the detail dirty instead, and loadDayDetail refreshes
+      // once more when the running load lands (its numbers may predate
+      // the events that asked for the refresh).
+      detailDirty = true;
+      return;
+    }
+    // Pick the cheapest correct re-read: PARTIAL when this day's results
+    // exist, the day's chat set still matches them exactly, and every
+    // dirty id belongs to a known tree (a dirty top-level chat maps to
+    // itself; a dirty subagent maps to the chat whose tree holds it).
+    // FULL otherwise: no results yet, a day whose chat set moved under
+    // us, or a dirty id known to no tree (a new chat or subagent).
+    let only: Set<string> | null = null;
+    const known = dayResults !== null && dayResults.day === key ? dayResults.results : null;
+    const chats = ensureData().days.get(key)?.sessions;
+    if (known !== null && chats !== undefined && dirtyIds.size > 0) {
+      const chatIds = new Set(chats.map((s) => s.id));
+      let sameSet = known.size === chatIds.size;
+      if (sameSet) {
+        for (const id of chatIds) {
+          if (!known.has(id)) { sameSet = false; break; }
+        }
+      }
+      let owned = sameSet;
+      const picked = new Set<string>();
+      if (owned) {
+        for (const id of dirtyIds) {
+          if (chatIds.has(id)) { picked.add(id); continue; }
+          let found = false;
+          for (const [chatId, r] of known) {
+            if (r.ids.indexOf(id) >= 0) { picked.add(chatId); found = true; break; }
+          }
+          if (!found) { owned = false; break; }
+        }
+      }
+      if (owned) only = picked;
+    }
+    const attempt = ++detailAttempt;
+    dayDetail = { ...dayDetail, attempt };
+    beginLoad(key, attempt, only);
+  };
+
+  // Whether a session event can move the numbers of the detail on
+  // screen: one of its chats or their subagent sessions (treeIds), any
+  // session at all on a today-selected day, or a structural event that
+  // changes which chats a day holds. An event whose shape is not
+  // recognized counts as relevant — a wrong extra refresh beats a stale
+  // number.
+  const affectsOpenDetail = (id: string | undefined, type?: string): boolean => {
+    if (dayDetail === null || selectedKey === null) return false;
+    // A first load has not stamped treeIds yet: until it lands, anything
+    // at all may belong to the detail being built, and its numbers must
+    // land current.
+    if (dayDetail.tag === "loading") return true;
+    if (id === undefined) return true;
+    if (dayDetail.treeIds.has(id)) return true;
+    if (selectedKey === keyOf(new Date())) return true;
+    return type === "session.created" || type === "session.deleted" || type === "session.moved";
+  };
+
+  // Session events arrive in bursts while sessions run (at least one per
+  // step), so they collapse into one background refresh at most every
+  // REFRESH_SECONDS.
+  let refreshPending = false;
+  const scheduleRefresh = () => {
+    if (refreshPending) return;
+    refreshPending = true;
+    task.delay(REFRESH_SECONDS, () => {
+      refreshPending = false;
+      revalidateOpenDetail();
+    });
+  };
+
+  // Likewise the data generation: session events fire dozens a second
+  // while sessions run, and each bump would re-list and re-bucket every
+  // session on the next render. Coalesce the bump (and its repaint) to at
+  // most one per REFRESH_SECONDS. The immediate changed.Fire() calls for
+  // clicks and hovers are untouched — they are user-visible now.
+  let bumpPending = false;
+  const scheduleDataBump = () => {
+    if (bumpPending) return;
+    bumpPending = true;
+    task.delay(REFRESH_SECONDS, () => {
+      bumpPending = false;
+      dataGeneration++;
+      changed.Fire();
+    });
+  };
+
+  // A changed session moves both the heatmap (a chat may be created,
+  // renamed or deleted) and the numbers of the detail on screen. The
+  // generation bump itself is coalesced by scheduleDataBump — dozens of
+  // events a second must not re-list and re-bucket sessions per event.
+  // The session payload IS documented by the host contract, but this
+  // handler tolerates its absence all the same: fail-open — any change
+  // refreshes the open detail, because affectsOpenDetail(undefined)
+  // answers true. (The `type` branch of affectsOpenDetail only ever runs
+  // on the OnEvent path; this signal carries no event type at all.)
+  sessions.Changed.Connect((s?: Session) => {
+    scheduleDataBump(); // queued before the refresh so the bump lands first
+    const id = typeof s?.id === "string" ? s.id : undefined;
+    if (affectsOpenDetail(id)) {
+      if (id !== undefined) dirtyIds.add(id);
+      scheduleRefresh();
+    }
+  });
+
+  // The same, from the server's event stream: `session.` covers the
+  // updates whose cost and token fields move on every step, and the
+  // structural ones (created, deleted, moved, idle). The token-fast
+  // streaming events add nothing over them and are dropped on arrival.
+  server.OnEvent("session.", { server: "*" }).Connect((event: ServerEventLike) => {
+    const type = event && typeof event.type === "string" ? event.type : "";
+    if (type.endsWith(".delta") || type.endsWith(".streamed") || type.endsWith(".progress")) return;
+    const id = sessionIdFrom(event);
+    if (affectsOpenDetail(id, type)) {
+      // Mark the touched session dirty even when it is outside the
+      // current trees: it may be a chat or subagent this detail has
+      // never seen, which forces the next re-read to be a full one.
+      if (id !== undefined) dirtyIds.add(id);
+      scheduleRefresh();
+    }
+  });
+
+  // One session's own totals, straight from its session record: the
+  // server accumulates `cost` and `tokens` there over every step — the
+  // replaced and reverted ones included — which is exactly the spend
+  // OpenCode reports for the session. A re-sum of the messages that
+  // happen to survive would quietly lose spend.
+  const readSessionTotals = async (
+    id: string,
+    serverId: string,
+  ): Promise<{ tokens: number; cost: number } | null> => {
+    let res;
+    try {
+      res = await server.RequestAsync(
+        "GET",
+        "/api/session/" + encodeURIComponent(id),
+        undefined,
+        { server: serverId },
+      );
+    } catch {
+      return null; // offline server etc.
+    }
+    const body = res.ok ? res.json : null;
+    // The contract answers { data: <record> } — anything else (including
+    // an array or an error envelope) is a failure, never a confident zero.
+    const rec =
+      body && typeof body === "object" && body.data &&
+      typeof body.data === "object" && !Array.isArray(body.data)
+        ? body.data
+        : null;
+    if (!rec) return null;
+    return { tokens: tokensOf(rec.tokens), cost: numberOrZero(rec.cost) };
+  };
+
+  // The subagent sessions one session spawned. The listing answers
+  // { data, cursor }, pages forward (500 a page), and every record carries
+  // its own `cost` and `tokens`, so nothing more about it is fetched.
+  // Pages are sequential (the cursor chains); the caller walks the tree
+  // levels level by level.
+  const listChildSessions = async (
+    parentId: string,
+    serverId: string,
+  ): Promise<{ sessions: ChildTotals[]; failed: boolean }> => {
+    const found: ChildTotals[] = [];
     let cursor: string | undefined;
     for (let page = 0; page < MAX_PAGES; page++) {
       let path =
-        "/api/session/" + encodeURIComponent(s.id) +
-        "/message?type=assistant&limit=200";
+        "/api/session?parentID=" + encodeURIComponent(parentId) + "&limit=500";
       if (cursor !== undefined) path += "&cursor=" + encodeURIComponent(cursor);
       let res;
       try {
-        res = await server.RequestAsync("GET", path, undefined, { server: s.serverId });
+        res = await server.RequestAsync("GET", path, undefined, { server: serverId });
       } catch {
-        return { tokens, cost, failed: true }; // offline server etc.
+        return { sessions: found, failed: true }; // offline server etc.
       }
       const body = res.ok ? res.json : null;
-      const msgs =
+      const rows =
         body && typeof body === "object" && Array.isArray(body.data) ? body.data : null;
-      if (!msgs) return { tokens, cost, failed: true };
-      let dayPassed = false;
-      for (const m of msgs) {
-        if (!m || m.type !== "assistant") continue;
-        const t = m.time && typeof m.time.created === "number" ? m.time.created : undefined;
-        if (t === undefined) continue;
-        if (t >= dayEndMs) continue; // newer than the day — keep paging
-        if (t < dayStartMs) {
-          dayPassed = true; // listing is desc: the day is behind us
-          continue;
-        }
-        const tk = m.tokens;
-        if (tk && typeof tk === "object") {
-          tokens += numberOrZero(tk.input) + numberOrZero(tk.output) + numberOrZero(tk.reasoning) +
-            numberOrZero(tk.cache?.read) + numberOrZero(tk.cache?.write);
-        }
-        if (typeof m.cost === "number") cost += numberOrZero(m.cost);
+      if (!rows) return { sessions: found, failed: true };
+      for (const r of rows) {
+        if (!r || typeof r.id !== "string") continue;
+        found.push({ id: r.id, tokens: tokensOf(r.tokens), cost: numberOrZero(r.cost) });
       }
-      if (dayPassed) break;
       const next =
         body.cursor && typeof body.cursor.next === "string" ? body.cursor.next : null;
       if (!next) break;
+      if (page + 1 >= MAX_PAGES) {
+        // The bound stopped the walk with pages left: a partial sum is
+        // never a confident total.
+        return { sessions: found, failed: true };
+      }
       cursor = next;
     }
-    return { tokens, cost, failed: false };
+    return { sessions: found, failed: false };
   };
 
-  const loadDayDetail = async (dayKey: string, daySessions: DayEntry["sessions"], attempt: number) => {
-    // The data snapshot this detail is built from: a Sessions.Changed
-    // bump while the fetches run leaves the result stale on insert,
-    // instead of caching old data under the new generation.
-    const gen = dataGeneration;
-    // Local-day boundaries; Date normalizes the day-of-month overflow.
-    const year = Number(dayKey.slice(0, 4));
-    const month = Number(dayKey.slice(5, 7));
-    const day = Number(dayKey.slice(8, 10));
-    const dayStartMs = new Date(year, month - 1, day).getTime();
-    const dayEndMs = new Date(year, month - 1, day + 1).getTime();
+  // A chat's full price and tokens, the way OpenCode counts them for the
+  // chat itself: its own session record plus every subagent session it
+  // spawned, level by level. Subagent spend is part of the chat's price —
+  // the cost readout inside the chat includes it — and a walk over the
+  // chat alone would lose it (most visibly in chats that delegate much of
+  // their work to subagents).
+  const sumSessionTree = async (
+    s: DayEntry["sessions"][number],
+    subagentParents: Set<string> | null,
+  ): Promise<TreeResult> => {
+    const ids: string[] = [s.id];
+    const own = await readSessionTotals(s.id, s.serverId);
+    if (own === null) return { ids, tokens: 0, cost: 0, failed: true };
+    let tokens = own.tokens;
+    let cost = own.cost;
+    let failed = false;
+    let frontier = [s.id];
+    for (let depth = 0; depth + 1 < MAX_TREE_DEPTH && frontier.length > 0; depth++) {
+      // Why the listing is split this way: level 1 is always asked of
+      // the API authoritatively — the host's session list may simply
+      // never have seen the children of a chat that was never opened
+      // locally, so a hint-gated fetch at level 1 would return a quiet,
+      // confident understatement of the chat's totals. Levels ≥ 2 are
+      // fetched only on the `subagentParents` hint (or blindly when the
+      // list carries no parent links at all), bounded by MAX_TREE_DEPTH.
+      const level = await mapInBatches(frontier, MAX_PARALLEL_TREES, (id) => listChildSessions(id, s.serverId));
+      frontier = [];
+      for (const r of level) {
+        if (r.failed) failed = true;
+        for (const c of r.sessions) {
+          ids.push(c.id);
+          tokens += c.tokens;
+          cost += c.cost;
+          // A subagent's own subagents are asked for only where the
+          // session list says there are any (there have never been any),
+          // or blindly — bounded by MAX_TREE_DEPTH — when the list cannot
+          // tell because it carries no parent links at all.
+          if (depth + 2 < MAX_TREE_DEPTH) {
+            if (subagentParents === null || subagentParents.has(c.id)) frontier.push(c.id);
+          } else if (subagentParents !== null && subagentParents.has(c.id)) {
+            // The depth bound is cutting off a child the hint KNOWS has
+            // children of its own: that subtree's spend would go missing
+            // silently, so fail the whole tree — an en dash beats an
+            // understated, confident number.
+            failed = true;
+          }
+        }
+      }
+    }
+    return { ids, tokens, cost, failed };
+  };
 
-    // Sessions are independent — fetch them in parallel; each helper
-    // walks its own sequential page chain.
-    const results = await Promise.all(
-      daySessions.map((s) => sumSessionDayUsage(s, dayStartMs, dayEndMs)),
-    );
-    const hadError = results.some((r) => r.failed);
-
+  // Pure assembly of a day's detail from its chats and their tree
+  // results — shared by the full and the partial load path: groups by
+  // project, sorts rows and groups, unions every tree's ids into the
+  // treeIds set and sums the totals. A FAILED row contributes nothing to
+  // group or day sums — unknown is not zero — but still lends its row and
+  // its ids (its events keep steering refreshes); `failedCount` reports
+  // how many rows were dropped this way. Chats absent from `results` are
+  // skipped; both fetch paths fill them before assembling.
+  const assembleDayDetail = (
+    daySessions: DayEntry["sessions"],
+    results: Map<string, TreeResult>,
+  ): { groups: ProjectGroup[]; tokens: number; cost: number; treeIds: Set<string>; failedCount: number } => {
     const byDir = new Map<string, ProjectGroup>();
+    const treeIds = new Set<string>();
     let tokens = 0;
     let cost = 0;
-    daySessions.forEach((s, i) => {
-      const r = results[i];
+    let failedCount = 0;
+    for (const s of daySessions) {
+      const r = results.get(s.id);
+      if (!r) continue;
+      for (const id of r.ids) treeIds.add(id);
       let group = byDir.get(s.directory);
       if (!group) {
         group = { directory: s.directory, rows: [], tokens: 0, cost: 0 };
         byDir.set(s.directory, group);
       }
       group.rows.push({ id: s.id, title: s.title, tokens: r.tokens, cost: r.cost, failed: r.failed });
+      if (r.failed) {
+        failedCount++;
+        continue; // unknown ≠ 0: no group or day sum may include it
+      }
       group.tokens += r.tokens;
       group.cost += r.cost;
       tokens += r.tokens;
       cost += r.cost;
-    });
-
+    }
     for (const g of byDir.values()) {
       g.rows.sort((a, b) => b.tokens - a.tokens || a.title.localeCompare(b.title));
     }
     const groups = Array.from(byDir.values()).sort(
       (a, b) => b.tokens - a.tokens || a.directory.localeCompare(b.directory),
     );
+    return { groups, tokens, cost, treeIds, failedCount };
+  };
 
-    const detail: DayDetail = { day: dayKey, attempt, tag: "ready", groups, tokens, cost };
+  // One load of the open day's detail. FULL mode (only === null)
+  // re-reads every chat of the day; PARTIAL mode re-reads only the chats
+  // the dirty ids touched and merges them over the previous results —
+  // the economics that keep a 100-chat day from re-issuing ~1300 requests
+  // every REFRESH_SECONDS.
+  const fetchDayDetail = async (dayKey: string, request: DetailRequest, attempt: number) => {
+    // The data snapshot this detail is built from, stamped when the
+    // request was made: a bump while the fetches run leaves the result
+    // stale on insert, instead of caching old data under the new generation.
+    const gen = request.gen;
+    const daySessions = request.daySessions;
+    const only = request.only;
+    const prev = dayResults !== null && dayResults.day === dayKey ? dayResults.results : null;
+
+    // Chats are independent — fetch their trees in bounded batches; each
+    // helper walks its own subagent levels.
+    const targets = only === null ? daySessions : daySessions.filter((s) => only.has(s.id));
+    const fetched = await mapInBatches(targets, MAX_PARALLEL_TREES, (s) =>
+      sumSessionTree(s, request.subagentParents),
+    );
+
+    const results = new Map<string, TreeResult>();
+    if (only !== null && prev !== null) {
+      for (const [k, v] of prev) results.set(k, v);
+    }
+    targets.forEach((s, i) => results.set(s.id, fetched[i]));
+
+    // Two failure flags with different jobs: `fetchFailed` (this pass)
+    // gates the on-screen replacement — a failed revalidation never
+    // replaces a ready detail; `anyFailed` (the merged set) gates the
+    // cache — a stale failure must never become sticky zero statistics.
+    const fetchFailed = fetched.some((r) => r.failed);
+    let anyFailed = fetchFailed;
+    if (!anyFailed) {
+      for (const r of results.values()) {
+        if (r.failed) { anyFailed = true; break; }
+      }
+    }
+
+    const parts = assembleDayDetail(daySessions, results);
+    const detail: DayDetail = { day: dayKey, attempt, tag: "ready", ...parts };
+
+    // Mutable state is read only after the awaits — selection and the
+    // displayed detail may all have moved while the requests were in
+    // flight. Snapshot it into a const: the single null check below
+    // narrows `shown` for everything that follows (aliased condition),
+    // and only the newest answer may back the partial path — a
+    // superseded one would re-poison later merges with older numbers.
+    const shown = dayDetail;
+    const current =
+      shown !== null && shown.day === dayKey && shown.attempt === attempt && selectedKey === dayKey;
+    if (current) dayResults = { day: dayKey, results };
 
     // Cache the snapshot even when superseded — it is still valid for
-    // its day, and the next visit hits the cache. A load with failed
-    // requests is never cached: a transient outage must not become
-    // sticky zero statistics.
-    if (!hadError) {
+    // its day, and the next visit hits the cache (gen = the
+    // ensureData() generation the request was built from). A merged set
+    // containing any failed tree is never cached: a transient outage
+    // must not become sticky zero statistics.
+    if (!anyFailed) {
       if (detailCache.size > DETAIL_CACHE_MAX) {
         // Lazy cleanup: sweep details from other data generations first.
         for (const [k, v] of detailCache) {
@@ -595,16 +1036,36 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
       detailCache.set(dayKey, { gen, detail });
     }
 
-    // Stale-response guard: mutable state is read only here, after the
-    // awaits — selection and the displayed detail may all have moved
-    // while the requests were in flight. A failed revalidation never
-    // replaces a ready detail that is already on screen.
-    if (dayDetail === null || dayDetail.day !== dayKey || dayDetail.attempt !== attempt || selectedKey !== dayKey) {
-      return;
+    // Guard against replacing a ready detail: a failed revalidation
+    // (fetchFailed) never overwrites what is on screen. `current` already
+    // implies a detail is shown — no second null check to repeat.
+    if (current && !(fetchFailed && shown.tag === "ready")) {
+      dayDetail = detail;
+      changed.Fire();
     }
-    if (hadError && dayDetail.tag === "ready") return;
-    dayDetail = detail;
-    changed.Fire();
+  };
+
+  // Runs one load and, whatever its outcome, releases it: a refresh asked
+  // for while it ran — its numbers may predate the events that asked —
+  // asks for one more refresh, throttled like every other revalidation.
+  // The release lives in a `finally` so an unexpected throw can never
+  // leave the load slot held (which would silently absorb every later
+  // refresh for the day).
+  const loadDayDetail = async (dayKey: string, request: DetailRequest, attempt: number) => {
+    try {
+      await fetchDayDetail(dayKey, request, attempt);
+    } finally {
+      if (loadingKey !== null && loadingKey.day === dayKey && loadingKey.attempt === attempt) {
+        loadingKey = null;
+      }
+      if (detailDirty && selectedKey === dayKey) {
+        detailDirty = false; // reset BEFORE the follow-up ask, never after
+        // Dirty-replay goes through the throttle — a direct
+        // revalidateOpenDetail() here would restart loads back-to-back
+        // with no REFRESH_SECONDS pause whenever a slow load stays dirty.
+        scheduleRefresh();
+      }
+    }
   };
 
   // Renders the detail block from the passed-in detail only — reads no
@@ -621,8 +1082,20 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
       children.push(ui.text(T("loading"), SESSION_ROW_STYLE, { key: "detail-loading" }));
       return ui.col({ gap: 4, pt: 4 }, children);
     }
+    // The total line must never pass partial knowledge off as exact:
+    // every row failed → an en dash (failedHelp); some rows failed →
+    // "≈" before the sum (partialHelp); nothing failed → the plain sum.
+    const rowsTotal = detail.groups.reduce((n, g) => n + g.rows.length, 0);
+    const allFailed = rowsTotal > 0 && detail.failedCount >= rowsTotal;
+    const someFailed = detail.failedCount > 0;
     children.push(
-      ui.text(T("total") + ": " + statText(detail.tokens, detail.cost), TOTAL_STYLE, { key: "detail-total" }),
+      ui.text(
+        allFailed
+          ? T("total") + ": –"
+          : T("total") + ": " + (someFailed ? "≈" : "") + statText(detail.tokens, detail.cost),
+        TOTAL_STYLE,
+        { key: "detail-total", help: allFailed ? T("failedHelp") : someFailed ? T("partialHelp") : undefined },
+      ),
     );
     const shownGroups = detail.groups.slice(0, MAX_GROUPS);
     for (const g of shownGroups) {
@@ -649,18 +1122,27 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
               { direction: "row", align: "center", px: 8, py: 3, border: "border-weak", borderSides: [0, 0, 1, 0], key: "row:" + s.id },
               [
                 ui.text(s.title || T("untitled"), SESSION_ROW_STYLE, { grow: 1, help: s.title || undefined, key: "rowtitle:" + s.id }),
-                // A day without assistant steps shows an honest "0", a
-                // failed fetch an en dash — never a confident zero.
-                ui.text(s.failed ? "–" : formatTokens(s.tokens), CELL_STAT_STYLE, { w: STAT_COL_W, key: "rowtok:" + s.id }),
-                ui.text(s.failed ? "" : costText(s.cost), CELL_STAT_STYLE, { w: STAT_COL_W, key: "rowcost:" + s.id }),
+                // A chat that never ran a step shows an honest "0", a
+                // failed fetch an en dash in BOTH columns — never a
+                // confident zero, never a "free" price; the tooltip says why.
+                ui.text(s.failed ? "–" : formatTokens(s.tokens), CELL_STAT_STYLE, { w: STAT_COL_W, help: s.failed ? T("failedHelp") : undefined, key: "rowtok:" + s.id }),
+                ui.text(s.failed ? "–" : costText(s.cost), CELL_STAT_STYLE, { w: STAT_COL_W, help: s.failed ? T("failedHelp") : undefined, key: "rowcost:" + s.id }),
               ],
             ),
           ),
+          // The collapsed tail keeps its content reachable: the tooltip
+          // lists exactly what the "…" hides (contract: i18n.List joins
+          // items as the language's long conjunction).
           ...(g.rows.length > rows.length
             ? [
                 ui.frame(
                   { direction: "row", px: 8, py: 3, border: "border-weak", borderSides: [0, 0, 1, 0], key: "more:" + g.directory },
-                  [ui.text(T("moreCount", { count: g.rows.length - rows.length }), SESSION_ROW_STYLE, { key: "moretext:" + g.directory })],
+                  [
+                    ui.text(T("moreCount", { count: g.rows.length - rows.length }), SESSION_ROW_STYLE, {
+                      help: i18n.List(g.rows.slice(rows.length).map((r) => r.title || T("untitled"))),
+                      key: "moretext:" + g.directory,
+                    }),
+                  ],
                 ),
               ]
             : []),
@@ -669,7 +1151,12 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
     }
     if (detail.groups.length > MAX_GROUPS) {
       children.push(
-        ui.text(T("moreCount", { count: detail.groups.length - MAX_GROUPS }), SESSION_ROW_STYLE, { key: "detail-more-groups" }),
+        ui.text(T("moreCount", { count: detail.groups.length - MAX_GROUPS }), SESSION_ROW_STYLE, {
+          // Same for collapsed projects: their labels, joined for the
+          // tooltip of the "…" row.
+          help: i18n.List(detail.groups.slice(MAX_GROUPS).map((g) => projectLabel(g.directory))),
+          key: "detail-more-groups",
+        }),
       );
     }
     return ui.col({ gap: 4, pt: 4 }, children);
@@ -764,14 +1251,7 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
     const card = (children: any[]) =>
       ui.frame(CARD_STYLE, { role: "region", label: T("title") }, children);
 
-    // Single source of the parent-id filter; the expensive bucketing runs
-    // once per data generation, not per render.
-    if (dataCache === null || dataCache.generation !== dataGeneration) {
-      const userSessions = sessions.List({ server: "*" }).filter((s) => !s.parentId);
-      const { days, createdKeys } = collectDays(userSessions);
-      dataCache = { generation: dataGeneration, sessionCount: userSessions.length, days, createdKeys };
-    }
-    const cache = dataCache;
+    const cache = ensureData();
 
     if (cache.sessionCount === 0) {
       return card([ui.text(T("noSessions"), EMPTY_STYLE)]);
@@ -811,7 +1291,7 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
           startNext.setDate(startNext.getDate() - ((next - 1) * 7 + today.getDay()));
           if (selectedKey < keyOf(startNext)) {
             selectedKey = null;
-            dayDetail = null;
+            clearDetailState();
           }
         }
         changed.Fire();
@@ -839,7 +1319,7 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
         // deselects the current day, if any.
         if (selectedKey !== null) {
           selectedKey = null;
-          dayDetail = null;
+          clearDetailState();
           changed.Fire();
         }
         return;
@@ -848,12 +1328,12 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
       if (selectedKey === key) {
         // Clicking the selected day again closes its detail.
         selectedKey = null;
-        dayDetail = null;
+        clearDetailState();
         changed.Fire();
         return;
       }
       selectedKey = key;
-      startDayDetail(key, entry.sessions);
+      startDayDetail(key);
       changed.Fire();
     });
     // A pointer-up outside the canvas clears a stuck hover highlight.
@@ -868,7 +1348,7 @@ export default plugin.defineWindow((ctx: WindowCtx) => {
     // The summary (active days + longest streak) is computed only when the
     // info line actually shows it, i.e. when not hovering.
     const infoText = hover
-      ? hover.count + " — " + formatDate(hover.date, T)
+      ? T("sessions") + ": " + hover.count + " — " + formatDate(hover.date, T)
       : T("sessions") + ": " + created +
         " · " + T("activeDays") + ": " + activeDaysInRange(grid) +
         " · " + T("streak") + ": " + longestStreak(grid) + " " + T("daysAbbr");

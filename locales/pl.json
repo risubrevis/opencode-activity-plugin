@@ -13,6 +13,8 @@
   "hint": "Najedź na dzień, aby zobaczyć jego aktywność; kliknij, aby zobaczyć podział dnia według projektów, z tokenami i wydatkami",
   "loading": "Wczytywanie…",
   "total": "Razem",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "niedz",
   "wd.1": "pon",
   "wd.2": "wt",

@@ -13,6 +13,8 @@
   "hint": "Hold pekeren over en dag for å se aktiviteten; klikk for å se dagen fordelt per prosjekt, med tokens og utgifter",
   "loading": "Laster…",
   "total": "Totalt",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "søn",
   "wd.1": "man",
   "wd.2": "tir",

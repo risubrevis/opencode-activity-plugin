@@ -13,6 +13,8 @@
   "hint": "Наведіть на день, щоб побачити його активність; клік — розбір дня за проєктами з токенами та витратами",
   "loading": "Завантаження…",
   "total": "Всього",
+  "failedHelp": "Couldn't load usage — click the day again to retry.",
+  "partialHelp": "Partial total — some chats failed to load.",
   "wd.0": "нд",
   "wd.1": "пн",
   "wd.2": "вт",
